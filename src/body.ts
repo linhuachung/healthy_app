@@ -24,6 +24,20 @@ export function record(entries: BodyEntry[], values: Partial<Record<Measure, num
   return [{ ...today, ...values, at: now }, ...entries.filter((e) => !sameDay(e.at, now))].sort((a, b) => b.at - a.at);
 }
 
+/** Thêm cân nặng lấy từ Apple Health / Health Connect. Số bạn đã ghi trong app được giữ nguyên. */
+export function mergeWeights(entries: BodyEntry[], samples: { at: number; weightKg: number }[]): BodyEntry[] {
+  let next = entries;
+  // Mới nhất trước: mỗi ngày chỉ lấy lần cân cuối.
+  for (const s of [...samples].sort((a, b) => b.at - a.at)) {
+    if (!inRange('weightKg', s.weightKg)) continue;
+    const day = next.find((e) => sameDay(e.at, s.at));
+    if (day?.weightKg !== undefined) continue;
+    const merged = { ...day, at: day?.at ?? s.at, weightKg: Math.round(s.weightKg * 10) / 10 };
+    next = [merged, ...next.filter((e) => e !== day)];
+  }
+  return next === entries ? entries : [...next].sort((a, b) => b.at - a.at);
+}
+
 export const latest = (entries: BodyEntry[], key: Measure) => entries.find((e) => e[key] !== undefined)?.[key];
 
 /** Tốc độ đổi cân (kg/tuần) trong 28 ngày gần nhất. Cần ít nhất 3 lần cân cách nhau 10 ngày. */

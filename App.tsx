@@ -1,9 +1,6 @@
-import { useFonts } from 'expo-font';
-import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, useColorScheme, View } from 'react-native';
+import { ActivityIndicator, Pressable, StatusBar, StyleSheet, Text, useColorScheme, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import { needsApiKey } from './src/ai/provider';
 import { analyzeMeal, estimateDish } from './src/analyze';
 import { haptic } from './src/haptic';
 import { errorText, LangContext, strings } from './src/i18n';
@@ -19,10 +16,10 @@ import { Train } from './src/screens/Train';
 import type { BodyEntry } from './src/body';
 import { Backup } from './src/screens/Backup';
 import { Body } from './src/screens/Body';
-import { getApiKey } from './src/secret';
+import { isConnected } from './src/secret';
 import { DEFAULT_SETTINGS, loadBody, loadMeals, loadSettings, loadTraining, saveBody, saveMeals, saveSettings, saveTraining } from './src/storage';
 import { EMPTY_TRAINING, type Training } from './src/training';
-import { fontFiles, ThemeContext, themes } from './src/theme';
+import { ThemeContext, themes } from './src/theme';
 import type { Dish, Meal, Settings as SettingsType } from './src/types';
 import { Button, Notice } from './src/ui';
 
@@ -45,7 +42,6 @@ export default function App() {
 }
 
 function Shell() {
-  const [fontsLoaded, fontError] = useFonts(fontFiles);
   const [ready, setReady] = useState(false);
   const [tab, setTab] = useState<Tab>('today');
   const [meals, setMeals] = useState<Meal[]>([]);
@@ -104,7 +100,7 @@ function Shell() {
   }, [body, ready]);
 
   useEffect(() => {
-    if (needsApiKey) getApiKey().then((k) => setHasKey(Boolean(k)));
+    isConnected().then(setHasKey, () => setHasKey(false));
   }, [tab]);
 
   const system = useColorScheme();
@@ -113,17 +109,6 @@ function Shell() {
   const { c, text, scheme } = theme;
   const lang = settings.lang === 'en' ? 'en' : 'vi';
   const t = strings[lang];
-  useEffect(() => {
-    if (Platform.OS === 'web') document.documentElement.lang = lang;
-  }, [lang]);
-
-  // Bản web: nền quanh khung app đổi theo giao diện.
-  useEffect(() => {
-    if (Platform.OS !== 'web') return;
-    document.body.style.backgroundColor = c.bg;
-    document.documentElement.style.colorScheme = scheme;
-  }, [c.bg, scheme]);
-
   useEffect(() => {
     if (!toast) return;
     const timer = setTimeout(() => setToast(null), 6000);
@@ -205,10 +190,9 @@ function Shell() {
 
   async function pick(source: 'camera' | 'library') {
     haptic.tap();
-    if (needsApiKey && !hasKey) return go('settings');
+    if (!hasKey) return go('settings');
     setPickError('');
     try {
-      // Không chờ gì trước takePhoto: trên web camera phải mở ngay trong cú chạm.
       const photo = await takePhoto(source);
       if (photo) await analyze(photo);
     } catch (e) {
@@ -251,17 +235,15 @@ function Shell() {
     saveSettings(next).then((ok) => setStorageFailed(!ok));
   }
 
-  if (!fontsLoaded && !fontError) return <View style={{ flex: 1, backgroundColor: c.bg }} />;
-
   const open = meals.find((m) => m.id === openId);
   const today = meals.filter((m) => dayKey(m.createdAt) === dayKey(Date.now()));
   const eaten = totals(today.flatMap((m) => m.dishes));
   const before = totals(open ? meals.filter((m) => dayKey(m.createdAt) === dayKey(open.createdAt) && m.createdAt < open.createdAt).flatMap((m) => m.dishes) : []);
 
   const notices =
-    (needsApiKey && !hasKey) || job ? (
+    !hasKey || job ? (
       <>
-        {needsApiKey && !hasKey ? (
+        {!hasKey ? (
           <View style={{ gap: 8 }}>
             <Notice>{t.app.noKey}</Notice>
             <Button label={t.app.enterKey} onPress={() => go('settings')} />
@@ -276,7 +258,7 @@ function Shell() {
     <ThemeContext.Provider value={theme}>
       {/* Màn kết quả cho ảnh tràn lên thanh trạng thái. */}
       <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={open ? ['left', 'right'] : ['top', 'left', 'right']}>
-        <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+        <StatusBar barStyle={scheme === 'dark' ? 'light-content' : 'dark-content'} />
         {storageFailed ? <Notice tone="bad">{t.app.saveFailed}</Notice> : null}
         {loadFailed ? (
           <View style={{ flex: 1, justifyContent: 'center', padding: 16, gap: 12 }}>
@@ -402,7 +384,7 @@ function Shell() {
                 >
                   {on ? <View style={[styles.mark, { backgroundColor: c.text }]} /> : null}
                   {key === 'capture' && job?.status === 'busy' ? <ActivityIndicator size="small" color={c.text} style={{ height: 24 }} /> : <Icon name={icon} tint={on ? c.text : c.muted} stroke={on ? 2 : 1.6} />}
-                  <Text style={[text.caption, on && { color: c.text, fontFamily: 'BodyBold' }]}>{label}</Text>
+                  <Text style={[text.caption, on && { color: c.text, fontFamily: 'BeVietnamPro-SemiBold' }]}>{label}</Text>
                 </Pressable>
               );
             })}

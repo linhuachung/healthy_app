@@ -1,6 +1,7 @@
 // Tab Lịch tập: buổi tiếp theo, tiến độ tuần, lịch sử.
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { health } from '../device/health';
 import { keepAwake, scheduleRest } from '../device/rest';
 import { haptic } from '../haptic';
 import { useT } from '../i18n';
@@ -70,6 +71,8 @@ export function Train({ training, settings, onChange }: { training: Training; se
   function finish() {
     if (!active) return;
     const session = finishSession(active, Date.now());
+    // Ghi vào Apple Health / Health Connect nếu đã kết nối; không được thì bỏ qua.
+    if (session) health.saveWorkout(session.startedAt, session.finishedAt).catch(() => {});
     if (!session) return;
     haptic.success();
     setSaved(setCount(session));

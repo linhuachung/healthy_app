@@ -1,5 +1,0 @@
-{
-  "NSCameraUsageDescription": "GymFood uses the camera to photograph meals, product labels and barcodes.",
-  "NSPhotoLibraryUsageDescription": "GymFood needs the photos you choose in order to analyze them.",
-  "NSMotionUsageDescription": "GymFood reads your step count to show it next to your weight."
-}

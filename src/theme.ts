@@ -58,12 +58,7 @@ export const palettes: Record<Scheme, Palette> = {
   },
 };
 
-export const fontFiles = {
-  Num: require('@expo-google-fonts/saira/500Medium/Saira_500Medium.ttf'),
-  NumLight: require('@expo-google-fonts/saira/300Light/Saira_300Light.ttf'),
-  Body: require('@expo-google-fonts/be-vietnam-pro/400Regular/BeVietnamPro_400Regular.ttf'),
-  BodyBold: require('@expo-google-fonts/be-vietnam-pro/600SemiBold/BeVietnamPro_600SemiBold.ttf'),
-};
+// Font nằm trong assets/fonts, tên file trùng tên PostScript nên dùng chung cho iOS và Android.
 
 /** Chữ Việt có dấu chồng cao nên lineHeight khoảng 1,4 lần cỡ chữ. */
 const style = (fontFamily: string, fontSize: number, lineHeight: number, color: string): TextStyle => ({ fontFamily, fontSize, lineHeight, color });
@@ -74,17 +69,17 @@ function build(scheme: Scheme) {
     scheme,
     c,
     text: {
-      title: style('BodyBold', 28, 40, c.text),
-      heading: style('BodyBold', 18, 26, c.text),
-      name: style('BodyBold', 16, 24, c.text),
-      body: style('Body', 15, 23, c.text),
-      bold: style('BodyBold', 15, 23, c.text),
-      sub: style('Body', 13, 20, c.muted),
-      caption: style('Body', 12, 18, c.muted),
+      title: style('BeVietnamPro-SemiBold', 28, 40, c.text),
+      heading: style('BeVietnamPro-SemiBold', 18, 26, c.text),
+      name: style('BeVietnamPro-SemiBold', 16, 24, c.text),
+      body: style('BeVietnamPro-Regular', 15, 23, c.text),
+      bold: style('BeVietnamPro-SemiBold', 15, 23, c.text),
+      sub: style('BeVietnamPro-Regular', 13, 20, c.muted),
+      caption: style('BeVietnamPro-Regular', 12, 18, c.muted),
     },
     /** Kiểu chữ số. */
     num: (size: number, color: string = c.text, light = false): TextStyle => ({
-      ...style(light ? 'NumLight' : 'Num', size, Math.round(size * 1.25), color),
+      ...style(light ? 'Saira-Light' : 'Saira-Medium', size, Math.round(size * 1.25), color),
       fontVariant: ['tabular-nums'],
     }),
   };

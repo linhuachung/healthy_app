@@ -63,7 +63,7 @@ export function Chip({ label, on, onPress }: { label: string; on?: boolean; onPr
       }}
       style={({ pressed }) => [styles.chip, { borderColor: on ? c.text : c.line }, on && { backgroundColor: c.text }, pressed && { opacity: 0.6 }]}
     >
-      <Text style={[text.body, on && { color: c.bg, fontFamily: 'BodyBold' }]}>{label}</Text>
+      <Text style={[text.body, on && { color: c.bg, fontFamily: 'BeVietnamPro-SemiBold' }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -83,7 +83,7 @@ export function Field({ label, big, ...props }: TextInputProps & { label: string
         placeholderTextColor={c.muted}
         keyboardAppearance={scheme}
         {...props}
-        style={[styles.input, { borderColor: c.line, backgroundColor: c.bg, color: c.text, fontFamily: big ? 'Num' : 'Body', fontSize: big ? 24 : 16 }]}
+        style={[styles.input, { borderColor: c.line, backgroundColor: c.bg, color: c.text, fontFamily: big ? 'Saira-Medium' : 'BeVietnamPro-Regular', fontSize: big ? 24 : 16 }]}
       />
     </View>
   );
@@ -105,7 +105,7 @@ export function Notice({ children, tone = 'warn' }: { children: ReactNode; tone?
 const styles = StyleSheet.create({
   button: { minHeight: 52, borderRadius: 16, paddingHorizontal: 16, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center' },
   buttonText: { fontSize: 16, textAlign: 'center', flexShrink: 1 },
-  linkText: { textDecorationLine: 'underline', fontSize: 14, fontFamily: 'Body' },
+  linkText: { textDecorationLine: 'underline', fontSize: 14, fontFamily: 'BeVietnamPro-Regular' },
   iconButton: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   chip: { minHeight: 44, minWidth: 52, paddingHorizontal: 14, borderRadius: 22, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   card: { borderRadius: 20, padding: 16, gap: 12 },

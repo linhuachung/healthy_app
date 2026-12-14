@@ -1,0 +1,9 @@
+name = "gymfood-proxy"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+# Tối đa 20 lần phân tích mỗi phút cho một mã truy cập.
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "1001"
+simple = { limit = 20, period = 60 }

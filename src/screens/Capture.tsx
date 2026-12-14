@@ -76,7 +76,7 @@ export function Capture({
   const { c, text } = useTheme();
   const t = useT();
   const [panel, setPanel] = useState(0);
-  const strong = { color: c.text, fontFamily: 'BodyBold' };
+  const strong = { color: c.text, fontFamily: 'BeVietnamPro-SemiBold' };
 
   return (
     <ScrollView contentContainerStyle={styles.page}>

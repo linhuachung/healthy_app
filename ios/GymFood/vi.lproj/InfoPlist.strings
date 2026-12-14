@@ -1,0 +1,4 @@
+"NSCameraUsageDescription" = "GymFood dùng camera để chụp món ăn, nhãn sản phẩm và quét mã vạch.";
+"NSPhotoLibraryUsageDescription" = "GymFood cần ảnh bạn chọn để phân tích.";
+"NSHealthShareUsageDescription" = "GymFood đọc số bước chân và cân nặng để bạn theo dõi cơ thể.";
+"NSHealthUpdateUsageDescription" = "GymFood ghi cân nặng và buổi tập của bạn vào app Sức khỏe.";

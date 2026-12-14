@@ -1,6 +1,6 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { useState } from 'react';
 import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import LinearGradient from 'react-native-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from '../icons';
 import { errorText, useT } from '../i18n';
@@ -86,7 +86,7 @@ export function MealScreen({
                 <View key={label} style={{ alignItems: 'flex-end' }}>
                   <Text style={num(22)}>
                     {t.fmt(value)}
-                    <Text style={{ fontFamily: 'NumLight', fontSize: 13, color: c.muted }}> g</Text>
+                    <Text style={{ fontFamily: 'Saira-Light', fontSize: 13, color: c.muted }}> g</Text>
                   </Text>
                   <Text style={text.caption}>{label}</Text>
                 </View>
@@ -134,7 +134,7 @@ export function MealScreen({
                   ) : (
                     <Text style={num(22)}>
                       {d.stale ? '?' : t.fmt(d.kcal)}
-                      <Text style={{ fontFamily: 'NumLight', fontSize: 13, color: c.muted }}> kcal</Text>
+                      <Text style={{ fontFamily: 'Saira-Light', fontSize: 13, color: c.muted }}> kcal</Text>
                     </Text>
                   )}
                   <Icon name="edit" size={18} tint={c.muted} />
@@ -155,7 +155,7 @@ export function MealScreen({
                       <View key={name} style={styles.legend}>
                         {i === 0 ? <View style={[styles.key, { backgroundColor: c.protein }]} /> : null}
                         <Text style={text.sub}>
-                          {name} <Text style={{ fontFamily: 'Num', fontSize: 15, color: c.text }}>{t.fmt(grams)} g</Text>
+                          {name} <Text style={{ fontFamily: 'Saira-Medium', fontSize: 15, color: c.text }}>{t.fmt(grams)} g</Text>
                         </Text>
                       </View>
                     ))}

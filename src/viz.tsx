@@ -92,7 +92,7 @@ export function DayDial({ meals, target }: { meals: Meal[]; target: number }) {
   const at = (baseline: number, look: TextStyle, box: object, value: React.ReactNode, key?: string) => {
     const size = (look.fontSize as number) ?? 13;
     const line = (look.lineHeight as number) ?? size * 1.3;
-    const k = String(look.fontFamily).startsWith('Num') ? 0.348 : 0.368;
+    const k = String(look.fontFamily).startsWith('Saira-Medium') ? 0.348 : 0.368;
     return (
       <Text key={key} allowFontScaling={false} style={[look, styles.abs, { top: baseline * s - line / 2 - k * size }, box]}>
         {value}
@@ -130,7 +130,7 @@ export function DayDial({ meals, target }: { meals: Meal[]; target: number }) {
               middle,
               <>
                 {t.fmt(sum.kcal)}
-                <Text style={{ fontFamily: 'NumLight', color: c.muted }}> / {t.fmt(target)}</Text>
+                <Text style={{ fontFamily: 'Saira-Light', color: c.muted }}> / {t.fmt(target)}</Text>
               </>,
             )}
             {at(272, text.caption, middle, t.dial.perTick(t.fmt(Math.round(per))))}
@@ -147,7 +147,7 @@ export function DayDial({ meals, target }: { meals: Meal[]; target: number }) {
                   { [side]: 24 * s },
                   <>
                     {t.fmt(Math.round(grams))}
-                    <Text style={{ fontFamily: 'NumLight', fontSize: 15 * s, color: c.muted }}> g</Text>
+                    <Text style={{ fontFamily: 'Saira-Light', fontSize: 15 * s, color: c.muted }}> g</Text>
                   </>,
                 )}
                 {at(284, text.sub, { [side]: 24 * s }, label)}

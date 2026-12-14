@@ -1,21 +1,47 @@
-# GymFood (bản đầu)
+# GymFood
 
 Mở tab Chụp món, chụp → Claude nhận tên món, cách nấu, khẩu phần, calo → bạn sửa chỗ sai → lưu nhật ký.
 Có thêm quét nhãn sản phẩm, lịch tập và ghi set theo mục tiêu, mục tiêu calo và đạm, giao diện tối và sáng, tiếng Việt và tiếng Anh (đổi trong Cài đặt).
 
-## Chạy trên iPhone từ máy Windows
+## Lấy bản cài
 
-1. Cài Node.js bản LTS từ https://nodejs.org (bỏ qua nếu đã có).
-2. Tạo tài khoản Expo miễn phí tại https://expo.dev/signup
-3. Trên iPhone: cài **Expo Go** từ App Store và đăng nhập tài khoản đó.
-4. Giải nén, mở thư mục `gymfood`, bấm đúp `start.bat`. Lần đầu nó cài thư viện và hỏi đăng nhập Expo (dùng đúng tài khoản ở bước 3).
-5. iPhone và máy tính cùng một mạng Wi-Fi. Mở Camera iPhone, quét mã QR trên màn hình máy tính.
-6. Trong app, vào **Cài đặt** → dán Claude API key (tạo tại https://platform.claude.com).
+App là React Native thuần (không còn dùng Expo Go). GitHub tự build, máy của bạn không cần Xcode hay Android Studio.
 
-Nếu Windows hỏi quyền tường lửa cho Node.js thì chọn cho phép.
-Nếu quét QR mà không vào được: mở Command Prompt trong thư mục này và chạy `npx expo start --tunnel`.
+**Android**
 
-App chạy được khi máy tính đang bật `start.bat`. Muốn cài hẳn lên máy thì cần tài khoản Apple Developer (99 USD mỗi năm).
+1. Đẩy code lên GitHub, mở tab **Actions** → **Android**, đợi chạy xong.
+2. Tải `GymFood-apk`, giải nén, chép file `.apk` sang điện thoại và mở để cài. Android 8 trở lên.
+3. Muốn đồng bộ sức khỏe thì máy cần có Health Connect (Android 14 trở lên đã có sẵn).
+
+**iPhone, từ máy Windows**
+
+1. Tab **Actions** → **iOS** → **Run workflow** (hoặc đẩy tag `ios-1`), tải `GymFood-ipa` và giải nén.
+2. Cài [Sideloadly](https://sideloadly.io) hoặc AltStore, cắm iPhone, chọn file `.ipa`, đăng nhập Apple ID.
+3. Trên iPhone: Cài đặt → Cài đặt chung → Quản lý VPN & Thiết bị → tin cậy Apple ID đó. iPhone cần iOS 15.5 trở lên; từ iOS 16 phải bật thêm Chế độ nhà phát triển.
+
+Apple ID miễn phí thì app hết hạn sau 7 ngày, cài lại là chạy tiếp. Tài khoản Apple Developer (99 USD mỗi năm) thì được một năm.
+
+**Đang dùng bản Expo Go cũ?** Dữ liệu không tự chuyển sang app mới. Vào Cài đặt → **Sao lưu** trong bản cũ để xuất file, rồi khôi phục file đó trong app mới.
+
+## Kết nối Claude
+
+Chọn một trong hai, trong **Cài đặt**:
+
+- Dùng một mình: dán Claude API key (tạo tại https://platform.claude.com).
+- Cho người khác dùng: chạy máy chủ trung gian bên dưới, mỗi người chỉ nhận một mã truy cập.
+
+### Máy chủ trung gian (Cloudflare Workers)
+
+    cd server
+    npm install
+    npx wrangler login
+    npx wrangler secret put ANTHROPIC_API_KEY
+    npx wrangler secret put ACCESS_CODES    # vd. ma-cua-an,ma-cua-binh (dùng chuỗi dài, khó đoán)
+    npm run deploy
+
+Lệnh cuối in ra địa chỉ `https://…workers.dev`. Trước khi build bản đưa cho người khác, điền địa chỉ đó vào `SERVER_URL` trong `src/config.ts`: app sẽ ẩn hẳn ô nhập API key.
+
+Máy chủ chỉ nhận hai model của app, tối đa 4 ảnh, 20 lần mỗi phút cho một mã. Người có mã vẫn gửi được câu lệnh tùy ý trong giới hạn đó, nên chỉ đưa mã cho người bạn tin và nên đặt hạn mức chi tiêu trên platform.claude.com.
 
 ## Lịch tập
 
@@ -25,36 +51,40 @@ App chạy được khi máy tính đang bật `start.bat`. Muốn cài hẳn l�
 ## Các phần khác
 
 - **Ăn gì tiếp?** (màn Hôm nay): gợi ý theo calo và protein còn lại, gồm cả món bạn hay ăn. Số của món gợi ý là ước lượng.
-- **Cân nặng và số đo** (màn Hôm nay): biểu đồ, tốc độ tăng giảm mỗi tuần, số bước chân do iPhone đếm.
+- **Cân nặng và số đo** (màn Hôm nay): biểu đồ, tốc độ tăng giảm mỗi tuần.
+- **Đồng bộ sức khỏe**: Apple Health (gồm cả Apple Watch) hoặc Health Connect. Đọc bước chân và cân nặng, ghi cân nặng và buổi tập.
 - **Quét mã vạch** (tab Quét nhãn): tra sản phẩm ở Open Food Facts, Claude nhận xét.
 - **Sao lưu** (Cài đặt): xuất và khôi phục một file JSON, không chứa API key.
 - Khi đang tập, màn hình không tự tắt. Khóa máy thì app gửi thông báo lúc hết giờ nghỉ.
 
 ## Lưu ý
 
-- Ảnh được gửi tới Claude API để phân tích. Phí API tính theo lượt, tách biệt với gói claude.ai.
+- Ảnh được gửi tới Claude API để phân tích (qua máy chủ trung gian nếu bạn dùng). Phí API tính theo lượt, tách biệt với gói claude.ai.
 - Dữ liệu chỉ nằm trên điện thoại. Thỉnh thoảng vào Cài đặt để sao lưu.
-- API key lưu trong vùng bảo mật của iOS. Đừng ghi key vào file mã nguồn.
-- Trước khi đưa cho người khác dùng phải chuyển key sang máy chủ trung gian.
+- API key và mã truy cập lưu trong Keychain (iOS) hoặc Keystore (Android). Đừng ghi key vào file mã nguồn.
+- Bản APK ký bằng khóa debug: đủ để tự cài, chưa đủ để đưa lên Google Play.
 
 ## Chưa có trong bản này
 
-- Đồng bộ Apple Health và Apple Watch: cần tài khoản Apple Developer và bản build riêng, Expo Go không chạy được.
 - Nhận món ngay trên máy (không gửi lên Claude): cần dữ liệu và một model riêng.
-- Máy chủ giữ API key, cần có trước khi đưa cho người khác dùng.
+- Ghi bữa ăn (calo, đạm) vào Apple Health / Health Connect.
+- Bản web.
 
 ## Cho người sửa code
 
+    npm install
     npm run typecheck
     npm test
+    npm start            # Metro, rồi npm run android (cần Android SDK, JDK 17) hoặc npm run ios (cần Mac)
 
 - `src/ai/prompts.ts`: câu lệnh gửi cho Claude.
-- `src/ai/provider.ts`: gọi Claude API (`provider.web.ts` là bản dùng thử trên web).
+- `src/ai/provider.ts`: gọi Claude API trực tiếp hoặc qua máy chủ.
+- `server/`: máy chủ trung gian.
 - `src/logic.ts`: tính calo, độ đúng, mục tiêu.
 - `src/training.ts`: thư viện bài tập, khung lịch, số set và rep, gợi ý tăng tạ.
 - `src/body.ts`, `src/suggest.ts`, `src/barcode.ts`, `src/backup.ts`: cân nặng, gợi ý ăn, mã vạch, sao lưu.
-- `src/device/`: phần dùng tính năng của máy (camera, bước chân, thông báo, file), mỗi thứ có bản `.web` riêng.
+- `src/device/`: phần dùng tính năng của máy (camera, thông báo, file, sức khỏe).
 - `src/screens/`: các màn hình.
 - `src/i18n.ts`: toàn bộ chữ tiếng Việt và tiếng Anh. Sửa câu chữ ở đây.
-- `src/theme.ts`: hai bảng màu và font.
+- `src/theme.ts`: hai bảng màu. Font nằm ở `assets/fonts/`.
 - `src/viz.tsx`: đồng hồ calo, thanh đạm. `src/art.tsx`: khung ngắm, vành nút chụp.

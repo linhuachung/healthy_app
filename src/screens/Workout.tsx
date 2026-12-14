@@ -257,7 +257,7 @@ const styles = StyleSheet.create({
   setRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   setName: { width: 48 },
   column: { flex: 1, textAlign: 'center' },
-  input: { minHeight: 48, width: '100%', borderWidth: 1, borderRadius: 12, textAlign: 'center', fontFamily: 'Num', fontSize: 20, padding: 0 },
+  input: { minHeight: 48, width: '100%', borderWidth: 1, borderRadius: 12, textAlign: 'center', fontFamily: 'Saira-Medium', fontSize: 20, padding: 0 },
   tick: { width: 52, height: 48, borderRadius: 12, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   cardActions: { flexDirection: 'row', alignItems: 'center' },
   rest: { flexDirection: 'row', alignItems: 'center', gap: 4, borderTopWidth: 1, paddingLeft: 20, paddingRight: 8, paddingVertical: 4, minHeight: 64 },

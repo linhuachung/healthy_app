@@ -1,22 +1,26 @@
 // Quét mã vạch bằng camera. Gõ tay được khi mã bị mờ.
-import { CameraView, useCameraPermissions } from 'expo-camera';
-import { useRef, useState } from 'react';
-import { KeyboardAvoidingView, Modal, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { KeyboardAvoidingView, Linking, Modal, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { useCameraDevice, useCameraPermission } from 'react-native-vision-camera';
+import { CodeScanner } from 'react-native-vision-camera-barcode-scanner';
 import { cleanCode, validCode } from '../barcode';
 import { haptic } from '../haptic';
 import { useT } from '../i18n';
 import { useTheme } from '../theme';
 import { Button, Field, IconButton } from '../ui';
 
-export const hasScanner = true;
-
 export function Scanner({ onCode, onClose }: { onCode: (code: string) => void; onClose: () => void }) {
   const { c, text } = useTheme();
   const t = useT();
-  const [permission, request] = useCameraPermissions();
+  const { hasPermission, canRequestPermission, requestPermission } = useCameraPermission();
+  const device = useCameraDevice('back');
   const [typed, setTyped] = useState('');
   const sent = useRef(false);
+
+  useEffect(() => {
+    if (!hasPermission && canRequestPermission) requestPermission();
+  }, [hasPermission, canRequestPermission, requestPermission]);
 
   function send(code: string) {
     if (sent.current || !validCode(cleanCode(code))) return;
@@ -35,16 +39,18 @@ export function Scanner({ onCode, onClose }: { onCode: (code: string) => void; o
               <Text style={text.heading}>{t.barcode.title}</Text>
             </View>
             <View style={[styles.view, { backgroundColor: c.surface }]}>
-              {permission?.granted ? (
-                <CameraView
+              {hasPermission && device ? (
+                <CodeScanner
                   style={StyleSheet.absoluteFill}
-                  barcodeScannerSettings={{ barcodeTypes: ['ean13', 'ean8', 'upc_a', 'upc_e'] }}
-                  onBarcodeScanned={(r) => send(r.data)}
+                  isActive
+                  barcodeFormats={['ean-13', 'ean-8', 'upc-a', 'upc-e']}
+                  onBarcodeScanned={(found) => found.forEach((b) => send(b.rawValue ?? ''))}
+                  onError={() => {}}
                 />
               ) : (
                 <View style={{ gap: 12, padding: 24 }}>
                   <Text style={[text.body, { textAlign: 'center' }]}>{t.barcode.needCamera}</Text>
-                  {permission?.canAskAgain ? <Button label={t.barcode.allow} onPress={request} /> : null}
+                  <Button label={t.barcode.allow} onPress={() => (canRequestPermission ? requestPermission() : Linking.openSettings())} />
                 </View>
               )}
             </View>

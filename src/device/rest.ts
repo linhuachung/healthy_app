@@ -1,32 +1,31 @@
 // Báo hết giờ nghỉ khi khóa máy, và giữ màn hình sáng trong lúc tập.
-import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
-import * as Notifications from 'expo-notifications';
+import { activateKeepAwake, deactivateKeepAwake } from '@sayem314/react-native-keep-awake';
+import notifee, { AlarmType, AndroidImportance, AuthorizationStatus, TriggerType } from 'react-native-notify-kit';
 
 // Đang mở app thì đã có rung và đồng hồ, không cần hiện thông báo.
-Notifications.setNotificationHandler({
-  handleNotification: async () => ({ shouldShowBanner: false, shouldShowList: false, shouldPlaySound: false, shouldSetBadge: false }),
-});
+const HIDDEN = { banner: false, list: false, sound: false, badge: false };
+const ID = 'rest';
 
 let latest = 0;
 
 export async function scheduleRest(until: number | undefined, title: string): Promise<void> {
   const turn = ++latest;
   try {
-    await Notifications.cancelAllScheduledNotificationsAsync();
+    await notifee.cancelTriggerNotification(ID);
     if (!until || until - Date.now() < 1000) return;
-    let permission = await Notifications.getPermissionsAsync();
-    if (!permission.granted && permission.canAskAgain) permission = await Notifications.requestPermissionsAsync();
-    if (!permission.granted || turn !== latest) return;
-    await Notifications.scheduleNotificationAsync({
-      content: { title, sound: true },
-      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: until },
-    });
+    const permission = await notifee.requestPermission();
+    if (permission.authorizationStatus < AuthorizationStatus.AUTHORIZED || turn !== latest) return;
+    const channelId = await notifee.createChannel({ id: ID, name: 'Rest timer', importance: AndroidImportance.HIGH, sound: 'default' });
+    await notifee.createTriggerNotification(
+      { id: ID, title, ios: { sound: 'default', foregroundPresentationOptions: HIDDEN }, android: { channelId, pressAction: { id: 'default' } } },
+      { type: TriggerType.TIMESTAMP, timestamp: until, alarmManager: { type: AlarmType.SET_EXACT_AND_ALLOW_WHILE_IDLE } },
+    );
   } catch {
     // Không đặt được thông báo thì đồng hồ trong app vẫn chạy.
   }
 }
 
 export function keepAwake(on: boolean): void {
-  if (on) activateKeepAwakeAsync('workout').catch(() => {});
-  else deactivateKeepAwake('workout').catch(() => {});
+  if (on) activateKeepAwake();
+  else deactivateKeepAwake();
 }

@@ -1,9 +1,9 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { needsApiKey } from '../ai/provider';
+import { SERVER_URL } from '../config';
 import { useT } from '../i18n';
 import { parseNumber, suggestTargets, type TargetNote } from '../logic';
-import { getApiKey, setApiKey } from '../secret';
+import { getAccessCode, getApiKey, getServerUrl, setAccessCode, setApiKey, setServerUrl } from '../secret';
 import type { Goal, Profile, Settings as SettingsType } from '../types';
 import { useTheme } from '../theme';
 import { Button, Card, Chip, Field, Notice } from '../ui';
@@ -20,6 +20,11 @@ export function Settings({ settings, onChange, extra }: { settings: SettingsType
   const t = useT();
   const [key, setKey] = useState('');
   const [hasKey, setHasKey] = useState(false);
+  const [server, setServer] = useState(SERVER_URL);
+  const [url, setUrl] = useState('');
+  const [code, setCode] = useState('');
+  const [hasCode, setHasCode] = useState(false);
+  const [badUrl, setBadUrl] = useState(false);
   const p = settings.profile;
   const [sex, setSex] = useState<Profile['sex']>(p?.sex ?? 'male');
   const [age, setAge] = useState(p ? String(p.age) : '');
@@ -32,6 +37,8 @@ export function Settings({ settings, onChange, extra }: { settings: SettingsType
 
   useEffect(() => {
     getApiKey().then((k) => setHasKey(Boolean(k)));
+    getServerUrl().then(setServer);
+    getAccessCode().then((k) => setHasCode(Boolean(k)));
   }, []);
 
   const profile: Profile = { sex, activity, age: parseNumber(age), heightCm: parseNumber(height), weightKg: parseNumber(weight) };
@@ -85,7 +92,67 @@ export function Settings({ settings, onChange, extra }: { settings: SettingsType
         </View>
       </Card>
 
-      {needsApiKey ? (
+      {SERVER_URL ? null : (
+        <Card>
+          <Text style={text.name}>{t.settings.serverTitle}</Text>
+          <Text style={text.sub}>{server ? t.settings.serverSaved(server) : t.settings.serverHelp}</Text>
+          <View style={styles.row}>
+            <Field label={t.settings.serverField} value={url} onChangeText={setUrl} autoCapitalize="none" autoCorrect={false} keyboardType="url" placeholder="https://…" />
+          </View>
+          {badUrl ? <Notice tone="bad">{t.errors.bad_server}</Notice> : null}
+          <Button
+            label={t.settings.saveServer}
+            disabled={!url.trim()}
+            onPress={async () => {
+              const next = url.trim().replace(/\/+$/, '');
+              if (!next.startsWith('https://')) return setBadUrl(true);
+              setBadUrl(false);
+              await setServerUrl(next);
+              setServer(next);
+              setUrl('');
+            }}
+          />
+          {server ? (
+            <Button
+              label={t.settings.deleteServer}
+              kind="danger"
+              onPress={async () => {
+                await setServerUrl('');
+                setServer('');
+              }}
+            />
+          ) : null}
+        </Card>
+      )}
+
+      {server ? (
+        <Card>
+          <Text style={text.name}>{t.settings.codeTitle}</Text>
+          <Text style={text.sub}>{hasCode ? t.settings.codeSaved : t.settings.codeHelp}</Text>
+          <View style={styles.row}>
+            <Field label={t.settings.codeField} value={code} onChangeText={setCode} secureTextEntry autoCapitalize="none" autoCorrect={false} />
+          </View>
+          <Button
+            label={t.settings.saveCode}
+            disabled={!code.trim()}
+            onPress={async () => {
+              await setAccessCode(code.trim());
+              setCode('');
+              setHasCode(true);
+            }}
+          />
+          {hasCode ? (
+            <Button
+              label={t.settings.deleteCode}
+              kind="danger"
+              onPress={async () => {
+                await setAccessCode('');
+                setHasCode(false);
+              }}
+            />
+          ) : null}
+        </Card>
+      ) : (
         <Card>
           <Text style={text.name}>{t.settings.keyTitle}</Text>
           <Text style={text.sub}>{hasKey ? t.settings.keySaved : t.settings.keyHelp}</Text>
@@ -112,8 +179,6 @@ export function Settings({ settings, onChange, extra }: { settings: SettingsType
             />
           ) : null}
         </Card>
-      ) : (
-        <Notice tone="ok">{t.settings.trial}</Notice>
       )}
 
       <Card>

@@ -1,14 +1,17 @@
-import * as Haptics from 'expo-haptics';
-import { Platform } from 'react-native';
+import { trigger, HapticFeedbackTypes } from 'react-native-haptic-feedback';
 
-const run = (effect: () => Promise<void>) => {
-  if (Platform.OS !== 'web') effect().catch(() => {});
+const run = (type: HapticFeedbackTypes) => () => {
+  try {
+    trigger(type, { enableVibrateFallback: true, ignoreAndroidSystemSettings: false });
+  } catch {
+    // Máy không rung được thì thôi.
+  }
 };
 
 export const haptic = {
-  tap: () => run(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)),
-  select: () => run(() => Haptics.selectionAsync()),
-  success: () => run(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)),
-  warning: () => run(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning)),
-  error: () => run(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error)),
+  tap: run(HapticFeedbackTypes.impactMedium),
+  select: run(HapticFeedbackTypes.selection),
+  success: run(HapticFeedbackTypes.notificationSuccess),
+  warning: run(HapticFeedbackTypes.notificationWarning),
+  error: run(HapticFeedbackTypes.notificationError),
 };

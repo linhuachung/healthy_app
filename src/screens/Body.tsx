@@ -1,9 +1,10 @@
 // Cân nặng, số đo, bước chân.
-import { useState } from 'react';
+import { useState, type Dispatch, type SetStateAction } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Polyline } from 'react-native-svg';
-import { inRange, latest, MEASURES, pace, record, weeklyChange, type BodyEntry, type Measure } from '../body';
-import { hasSteps, weekOfSteps } from '../device/steps';
+import { inRange, latest, MEASURES, mergeWeights, pace, record, weeklyChange, type BodyEntry, type Measure } from '../body';
+import { health } from '../device/health';
+import type { DaySteps } from '../device/healthTypes';
 import { haptic } from '../haptic';
 import { errorText, useT } from '../i18n';
 import { parseNumber, suggestTargets } from '../logic';
@@ -51,7 +52,7 @@ export function Body({
 }: {
   entries: BodyEntry[];
   settings: Settings;
-  onChange: (next: BodyEntry[]) => void;
+  onChange: Dispatch<SetStateAction<BodyEntry[]>>;
   onSettings: (next: Settings) => void;
   onBack: () => void;
 }) {
@@ -60,7 +61,7 @@ export function Body({
   const [draft, setDraft] = useState<Partial<Record<Measure, string>>>({});
   const [wrong, setWrong] = useState(false);
   const [removing, setRemoving] = useState(0);
-  const [steps, setSteps] = useState<{ at: number; steps: number }[] | null>(null);
+  const [steps, setSteps] = useState<DaySteps[] | null>(null);
   const [stepError, setStepError] = useState('');
 
   const weight = latest(entries, 'weightKg');
@@ -79,7 +80,10 @@ export function Body({
     haptic.success();
     setWrong(false);
     setDraft({});
-    onChange(record(entries, values, Date.now()));
+    const now = Date.now();
+    onChange(record(entries, values, now));
+    // Chưa kết nối hoặc chưa cho quyền thì chỉ lưu trong app.
+    if (values.weightKg !== undefined) health.saveWeight(values.weightKg, now).catch(() => {});
   }
 
   function retarget() {
@@ -90,12 +94,17 @@ export function Body({
     onSettings({ ...settings, profile: next, kcalTarget: target.kcal, proteinTarget: target.protein });
   }
 
-  async function loadSteps() {
+  async function sync() {
     setStepError('');
     try {
-      setSteps(await weekOfSteps());
+      await health.connect();
+      setSteps(await health.weekOfSteps());
+      const samples = await health.weights();
+      onChange((all) => mergeWeights(all, samples));
     } catch (e) {
-      setStepError(e instanceof Error ? e.message : 'steps_unavailable');
+      // Lỗi của thư viện là câu tiếng Anh kỹ thuật, đổi về mã của app.
+      const code = e instanceof Error ? e.message : '';
+      setStepError(code === 'health_denied' ? code : 'health_unavailable');
     }
   }
 
@@ -140,7 +149,6 @@ export function Body({
         <Text style={text.sub}>{t.body.tip}</Text>
       </Card>
 
-      {hasSteps ? (
         <Card>
           <Text style={text.name}>{t.body.steps}</Text>
           {steps ? (
@@ -157,12 +165,11 @@ export function Body({
               ))}
             </>
           ) : (
-            <Button label={t.body.showSteps} kind="ghost" onPress={loadSteps} />
+            <Button label={t.body.showSteps} kind="ghost" onPress={sync} />
           )}
           {stepError ? <Notice>{errorText(t, stepError)}</Notice> : null}
           <Text style={text.caption}>{t.body.stepsNote}</Text>
         </Card>
-      ) : null}
 
       {entries.length ? (
         <Card>

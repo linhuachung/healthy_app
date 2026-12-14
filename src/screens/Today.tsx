@@ -99,7 +99,7 @@ export function Today({
           <Text style={text.heading}>{t.protein}</Text>
           <Text style={num(28)}>
             {t.fmt(Math.round(sum.protein))}
-            <Text style={{ fontFamily: 'NumLight', fontSize: 18, color: c.muted }}> / {t.fmt(settings.proteinTarget)} g</Text>
+            <Text style={{ fontFamily: 'Saira-Light', fontSize: 18, color: c.muted }}> / {t.fmt(settings.proteinTarget)} g</Text>
           </Text>
         </View>
         <Segments value={sum.protein} cells={Math.ceil(settings.proteinTarget / 5)} per={5} height={20} hi={c.protein} />

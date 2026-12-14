@@ -1,0 +1,21 @@
+{
+  "migIndex": 1,
+  "data": [
+    {
+      "path": "assets/fonts/BeVietnamPro-Regular.ttf",
+      "sha1": "bbe77399f926405ea95c6b9b51f49179e39dca20"
+    },
+    {
+      "path": "assets/fonts/BeVietnamPro-SemiBold.ttf",
+      "sha1": "fbc3f74acbebba504d93be3006bdb3fe552b5e4c"
+    },
+    {
+      "path": "assets/fonts/Saira-Light.ttf",
+      "sha1": "6185fbbdcc5e5a4d0d46f97e40106391a80f88ae"
+    },
+    {
+      "path": "assets/fonts/Saira-Medium.ttf",
+      "sha1": "87e5862a4b0757797897953b90ffc0949fbae1c1"
+    }
+  ]
+}

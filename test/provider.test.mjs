@@ -8,7 +8,7 @@ import test from 'node:test';
 import { pathToFileURL } from 'node:url';
 
 const dir = mkdtempSync(join(tmpdir(), 'gymfood-'));
-writeFileSync(join(dir, 'secret.js'), "export const getApiKey = async () => globalThis.__key ?? '';\n");
+writeFileSync(join(dir, 'secret.js'), "export const getApiKey = async () => globalThis.__key ?? '';\nexport const getServerUrl = async () => globalThis.__server ?? '';\nexport const getAccessCode = async () => globalThis.__code ?? '';\n");
 writeFileSync(join(dir, 'entry.js'), `export * from ${JSON.stringify(join(process.cwd(), 'src/ai/provider.ts'))};\n`);
 const out = join(dir, 'provider.mjs');
 execFileSync('npx', ['--yes', 'esbuild', join(dir, 'entry.js'), '--bundle', '--format=esm', `--outfile=${out}`, '--log-level=error', '--external:../secret'], { shell: process.platform === 'win32' });
@@ -49,4 +49,23 @@ test('lỗi API thành câu dễ hiểu', async () => {
   await assert.rejects(askJson(input), /refused/);
   globalThis.fetch = async () => { throw new TypeError('net'); };
   await assert.rejects(askJson(input), /network/);
+});
+
+test('có máy chủ thì gửi mã truy cập, không gửi API key', async () => {
+  globalThis.__key = 'test-key';
+  globalThis.__server = 'https://proxy.test';
+  globalThis.__code = '';
+  await assert.rejects(askJson(input), /no_key/);
+  globalThis.__code = 'alice';
+  globalThis.fetch = reply(200, { stop_reason: 'end_turn', content: [{ type: 'text', text: '{"dishes":[]}' }] });
+  assert.deepEqual(await askJson(input), { dishes: [] });
+  const sent = globalThis.__sent;
+  assert.equal(sent.url, 'https://proxy.test/v1/analyze');
+  assert.equal(sent.headers.authorization, 'Bearer alice');
+  assert.equal(sent.headers['x-api-key'], undefined);
+  assert.deepEqual(JSON.parse(sent.body), input);
+  globalThis.fetch = reply(401, {});
+  await assert.rejects(askJson(input), /bad_code/);
+  globalThis.__server = 'http://proxy.test';
+  await assert.rejects(askJson(input), /bad_server/);
 });
