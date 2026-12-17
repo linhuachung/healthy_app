@@ -1,0 +1,15 @@
+# Tối đa 3 ảnh, "Làm lại" xóa hết.
+appId: com.linhuachung.gymfood
+env:
+  SERVER: http://10.0.2.2:8787
+  CODE: test
+---
+- runFlow: setup.yaml
+- runFlow: pick-photo.yaml
+- runFlow: pick-photo.yaml
+- runFlow: pick-photo.yaml
+- assertVisible: "Tối đa 3 ảnh."
+- assertNotVisible: "Chọn từ thư viện"
+- assertNotVisible: "Chụp thêm"
+- tapOn: "Làm lại"
+- assertVisible: "Quét mã vạch"

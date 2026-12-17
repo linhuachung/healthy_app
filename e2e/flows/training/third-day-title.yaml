@@ -1,0 +1,8 @@
+# Buổi thứ ba của lịch 3 buổi phải có tên tiếng Việt. ĐANG LỖI: app hiện "full_c".
+appId: com.linhuachung.gymfood
+---
+- runFlow: setup.yaml
+- scrollUntilVisible:
+    element: "Đã tập"
+- assertNotVisible: "full_c.*"
+- assertVisible: "Toàn thân C.*"

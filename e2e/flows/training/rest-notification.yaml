@@ -1,0 +1,22 @@
+# Hết giờ nghỉ khi app ở nền: thông báo "Hết giờ nghỉ" hiện trong khay thông báo (biểu tượng nhỏ ic_stat_gymfood là quả tạ).
+# Squat nghỉ 2:00 nên flow chờ hơn hai phút. Biểu tượng chỉ xem được bằng mắt (ảnh chụp hoặc `dumpsys notification`).
+appId: com.linhuachung.gymfood
+---
+- runFlow: setup.yaml
+- tapOn: "Bắt đầu tập"
+- tapOn: "Squat tạ đòn, Set 1, kg"
+- inputText: "20"
+- tapOn: "Squat tạ đòn, Xong set 1"
+- assertVisible: "Nghỉ"
+- pressKey: home
+- swipe:
+    start: 50%, 1%
+    end: 50%, 60%
+- swipe:
+    start: 50%, 1%
+    end: 50%, 60%
+- extendedWaitUntil:
+    visible: "Hết giờ nghỉ"
+    timeout: 150000
+# Đóng khay thông báo để flow sau không bị che (back không đóng được, home thì đóng).
+- pressKey: home

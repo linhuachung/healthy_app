@@ -7,7 +7,9 @@
     "android": "react-native run-android",
     "ios": "react-native run-ios",
     "test": "node --experimental-strip-types --test test/*.test.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "check:bundle": "react-native bundle --entry-file index.js --platform android --dev false --bundle-output .bundle-check/android.js --assets-dest .bundle-check/a && react-native bundle --entry-file index.js --platform ios --dev false --bundle-output .bundle-check/ios.js --assets-dest .bundle-check/i",
+    "verify": "npm run typecheck && npm test && npm run check:bundle"
   },
   "engines": {
     "node": ">= 22.11.0"

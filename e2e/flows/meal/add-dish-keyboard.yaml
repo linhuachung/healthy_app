@@ -1,0 +1,38 @@
+# "Thêm món": bàn phím bật ngay ở ô tên (gõ mà không bấm vào ô); gram "6000" báo lỗi, "1.500" là 1500 g.
+# Máy chủ giả mã empty: không thấy món -> "Tự thêm món".
+appId: com.linhuachung.gymfood
+env:
+  CODE: empty
+---
+- runFlow: setup.yaml
+- tapOn: "Chụp món"
+- tapOn: "Chọn từ thư viện"
+- tapOn: "Photo taken on .*"
+- extendedWaitUntil:
+    visible: "Không thấy món ăn trong ảnh, nên chưa lưu gì."
+    timeout: 20000
+- tapOn: "Tự thêm món"
+- tapOn: "Thêm món"
+- extendedWaitUntil:
+    visible: "Khẩu phần"
+    timeout: 10000
+# Không bấm vào ô nào: chữ phải vào ô tên vì bàn phím đã bật sẵn.
+- inputText: "Phở"
+- assertVisible: "Phở"
+- tapOn: "Số gram"
+- eraseText: 10
+- inputText: "6000"
+- assertVisible: "Tối đa 5\\.000 gram một lần.*"
+# Nút Lưu tắt khi gram sai.
+- assertVisible:
+    text: "Lưu"
+    enabled: false
+- eraseText: 10
+- inputText: "1.500"
+- assertNotVisible: "Tối đa 5\\.000 gram một lần.*"
+- assertNotVisible: "Số gram không đọc được.*"
+- hideKeyboard
+- tapOn: "Lưu"
+- extendedWaitUntil:
+    visible: ".*khoảng 1\\.500 g.*"
+    timeout: 20000

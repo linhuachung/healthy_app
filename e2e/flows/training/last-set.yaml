@@ -1,0 +1,40 @@
+# Tick set cuối cùng của cả buổi thì không hiện đồng hồ nghỉ.
+appId: com.linhuachung.gymfood
+---
+- runFlow: setup.yaml
+- tapOn: "Bắt đầu tập"
+- runFlow:
+    file: one-set.yaml
+    env:
+      NAME: "Squat tạ đòn"
+      KG: "20"
+- runFlow:
+    file: one-set.yaml
+    env:
+      NAME: "Đẩy ngực ngang tạ đòn"
+      KG: "20"
+- runFlow:
+    file: one-set.yaml
+    env:
+      NAME: "Chèo tạ đòn"
+      KG: "20"
+- runFlow:
+    file: one-set.yaml
+    env:
+      NAME: "Romanian deadlift tạ đòn"
+      KG: "20"
+- runFlow:
+    file: one-set.yaml
+    env:
+      NAME: "Nâng tạ đơn sang ngang"
+      KG: "5"
+- assertVisible: "5/8 set|5/.* set"
+- scrollUntilVisible:
+    element: "Bớt set"
+    centerElement: true
+- tapOn: "Bớt set"
+- tapOn: "Bớt set"
+- tapOn: "Plank, Xong set 1"
+- assertVisible: "6/6 set"
+- assertNotVisible: "Bỏ qua"
+- assertNotVisible: "Hết giờ nghỉ"

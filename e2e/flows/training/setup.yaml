@@ -1,0 +1,12 @@
+# Xóa dữ liệu, cho phép mọi quyền, mở tab Lịch tập.
+appId: com.linhuachung.gymfood
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- extendedWaitUntil:
+    visible: "Hôm nay"
+    timeout: 20000
+- tapOn: "Lịch tập"
+- assertVisible: "Lean body, 3 buổi một tuần"

@@ -1,0 +1,23 @@
+# Tiếng Anh: số ít "1 set" (đếm set, thông báo lưu, lịch sử). Xong thì trả về tiếng Việt.
+appId: com.linhuachung.gymfood
+---
+- runFlow: setup.yaml
+- tapOn: "Cài đặt"
+- tapOn: "English"
+- tapOn: "Workout"
+- tapOn: "Start workout"
+- assertVisible: "Full body A"
+- tapOn: "Barbell back squat, Set 1, kg"
+- inputText: "40"
+- tapOn: "Barbell back squat, Finish set 1"
+- assertVisible: "1/18 sets"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Finish workout"
+- tapOn: "Finish workout"
+- assertVisible: "Workout saved, 1 set"
+- scrollUntilVisible:
+    element: ".*320 kg total.*"
+- assertVisible: ".*1 set, 320 kg total.*"
+- tapOn: "Settings"
+- tapOn: "Tiếng Việt"

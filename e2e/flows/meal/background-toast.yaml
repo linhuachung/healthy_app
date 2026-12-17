@@ -1,0 +1,30 @@
+# Phân tích chậm (CODE=slow, mock trả sau 8 giây), sang Nhật ký ngay, bấm "Xem" trên toast,
+# rồi đổi tên bằng chip "Đổi thành". Mã slow được đặt ngay trong flow nên run-flows.sh chạy được.
+appId: com.linhuachung.gymfood
+env:
+  CODE: slow
+---
+- runFlow: setup.yaml
+- tapOn: "Chụp món"
+- tapOn: "Chọn từ thư viện"
+# Vòng quay làm màn hình không đứng yên, toast chỉ hiện 6 giây: giới hạn thời gian chờ settle.
+- tapOn:
+    text: "Photo taken on .*"
+    waitToSettleTimeoutMs: 500
+- tapOn:
+    text: "Nhật ký"
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: "Tìm thấy 2 món"
+    timeout: 20000
+- tapOn: "Xem"
+- assertVisible: "Đã lưu vào nhật ký.*"
+- tapOn: "Sửa Sườn nướng"
+- tapOn: "Món khác A"
+- extendedWaitUntil:
+    visible: "Sửa Món khác A"
+    timeout: 20000
+# Máy chủ vẫn trả chậm 8 giây: chờ tính lại xong (260 + 400)
+- extendedWaitUntil:
+    visible: "660"
+    timeout: 20000

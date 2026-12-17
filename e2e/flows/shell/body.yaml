@@ -1,0 +1,52 @@
+# Cân nặng và số đo: số ngoài khoảng bị chặn, ghi cùng ngày thì gộp, xóa bấm hai lần.
+appId: com.linhuachung.gymfood
+---
+- runFlow: setup.yaml
+- tapOn: "Cân nặng và số đo"
+- assertVisible: "Chưa có số nào. Nhập cân nặng hôm nay ở ô bên dưới."
+- assertVisible: "Có 2 lần cân trở lên thì hiện biểu đồ."
+- tapOn:
+    text: "Cân nặng \\(kg\\)"
+    index: 1
+- inputText: "700"
+- hideKeyboard
+- tapOn: "Lưu số đo"
+- assertVisible: "Cân nặng \\(kg\\): số trông không đúng. Gõ số từ 25 đến 350."
+- tapOn:
+    text: "Cân nặng \\(kg\\)"
+    index: 1
+- eraseText: 10
+- inputText: "70,5"
+- tapOn:
+    text: "Vòng eo \\(cm\\)"
+    index: 1
+- inputText: "80"
+- hideKeyboard
+- tapOn: "Lưu số đo"
+- scrollUntilVisible:
+    element: "Cân nặng \\(kg\\): 70,5, Vòng eo \\(cm\\): 80"
+- assertVisible: "Cân nặng \\(kg\\): 70,5, Vòng eo \\(cm\\): 80"
+# Ghi thêm cùng ngày: gộp vào một dòng.
+- tapOn:
+    text: "Bắp tay \\(cm\\)"
+    index: 1
+- inputText: "35"
+- hideKeyboard
+- tapOn: "Lưu số đo"
+- scrollUntilVisible:
+    element: "Cân nặng \\(kg\\): 70,5, Vòng eo \\(cm\\): 80, Bắp tay \\(cm\\): 35"
+- assertVisible: "Cân nặng \\(kg\\): 70,5, Vòng eo \\(cm\\): 80, Bắp tay \\(cm\\): 35"
+# Mở lại app: dữ liệu còn.
+- stopApp
+- launchApp
+- assertVisible: "Gần nhất 70,5 kg"
+- tapOn: "Cân nặng và số đo"
+- scrollUntilVisible:
+    element: "Xóa"
+- tapOn: "Xóa"
+- assertVisible: "Bấm lần nữa"
+- tapOn: "Bấm lần nữa"
+- assertNotVisible: "Bấm lần nữa"
+- scrollUntilVisible:
+    element: "Chưa có số nào. Nhập cân nặng hôm nay ở ô bên dưới."
+    direction: UP

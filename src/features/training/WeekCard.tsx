@@ -1,0 +1,43 @@
+// Tiến độ tuần này: số buổi và phút cardio.
+import { StyleSheet, Text, View } from 'react-native';
+import type { Goal } from '../../domain/shared/goal.ts';
+import { addCardio, undoCardio, weekSummary } from '../../domain/training/log.ts';
+import { CARDIO } from '../../domain/training/plan.ts';
+import type { Training } from '../../domain/training/types.ts';
+import { useT } from '../../i18n/LangContext';
+import { Button, Card, Chip } from '../../ui/components';
+import { Segments } from '../../ui/Segments';
+import { useTheme } from '../../ui/theme';
+
+export function WeekCard({ training, goal, onChange }: { training: Training; goal: Goal; onChange: (patch: (t: Training) => Training) => void }) {
+  const { c, text, num } = useTheme();
+  const t = useT();
+  const { days } = training;
+  const week = weekSummary(training, Date.now());
+  return (
+    <Card>
+      <View style={styles.between}>
+        <Text style={text.name}>{t.train.week}</Text>
+        <Text style={num(22)}>{t.train.weekSessions(week.sessions, days)}</Text>
+      </View>
+      <Segments value={week.sessions} cells={days} per={1} height={14} hi={c.text} />
+      <View style={[styles.between, { marginTop: 4 }]}>
+        <Text style={text.name}>{t.train.cardio}</Text>
+        <Text style={num(22)}>{t.train.cardioMinutes(t.fmt(week.minutes), t.fmt(CARDIO[goal]))}</Text>
+      </View>
+      <Segments value={week.minutes} cells={Math.ceil(CARDIO[goal] / 10)} per={10} height={14} hi={c.text} />
+      <Text style={text.sub}>{t.train.cardioNote}</Text>
+      <View style={styles.row}>
+        {[10, 20, 30].map((m) => (
+          <Chip key={m} label={t.train.addMinutes(m)} onPress={() => onChange((all) => addCardio(all, m, Date.now()))} />
+        ))}
+        {week.cardio.length ? <Button kind="link" label={t.train.undoCardio} onPress={() => onChange(undoCardio)} /> : null}
+      </View>
+    </Card>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' },
+  between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 },
+});

@@ -1,0 +1,13 @@
+# Lỗi AI 401: mã "bad" của e2e/mock-server.mjs. Chữ tiếng Việt để trong file: truyền qua -e trên Windows bị sai mã hóa.
+appId: com.linhuachung.gymfood
+env:
+  SERVER: http://10.0.2.2:8787
+  CODE: bad
+---
+- runFlow: setup.yaml
+- runFlow: pick-photo.yaml
+- tapOn: "Phân tích"
+- extendedWaitUntil:
+    visible: "Mã truy cập không đúng."
+    timeout: 15000
+- assertVisible: "Phân tích"

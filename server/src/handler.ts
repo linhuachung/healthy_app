@@ -9,10 +9,11 @@ export interface Env {
   LIMITER?: { limit(options: { key: string }): Promise<{ success: boolean }> };
 }
 
-const MODELS = ['claude-sonnet-5-5', 'claude-opus-5-5'];
-const MAX_IMAGES = 4;
+export const MODELS = ['claude-sonnet-5-5', 'claude-opus-5-5'];
+export const MAX_IMAGES = 4;
 const MAX_BYTES = 12_000_000;
 const MAX_PROMPT = 20_000;
+const MAX_SCHEMA = 8_000;
 
 export type Create = (key: string, params: Anthropic.Beta.MessageCreateParamsNonStreaming) => Promise<unknown>;
 
@@ -26,7 +27,12 @@ export async function handle(request: Request, env: Env, create: Create = create
 
   const code = request.headers.get('authorization')?.replace(/^Bearer /, '') ?? '';
   const codes = (env.ACCESS_CODES ?? '').split(',').map((c) => c.trim()).filter(Boolean);
-  if (!code || !codes.includes(code)) return fail(401, 'bad_code');
+  if (!code || !codes.includes(code)) {
+    // Đoán mã sai cũng bị đếm, theo địa chỉ gọi, không thì dò mã được thoải mái.
+    const ip = request.headers.get('cf-connecting-ip') ?? 'unknown';
+    if (env.LIMITER && !(await env.LIMITER.limit({ key: `bad:${ip}` })).success) return fail(429, 'rate_limit');
+    return fail(401, 'bad_code');
+  }
   if (env.LIMITER && !(await env.LIMITER.limit({ key: code })).success) return fail(429, 'rate_limit');
 
   const raw = await request.text();
@@ -47,6 +53,8 @@ export async function handle(request: Request, env: Env, create: Create = create
     images.every((i: unknown) => typeof i === 'string' && i.length > 0) &&
     typeof schema === 'object' &&
     schema !== null &&
+    // Schema của app chỉ vài KB; lớn hơn là đang nhét lời nhắc vào chỗ không bị giới hạn.
+    JSON.stringify(schema).length <= MAX_SCHEMA &&
     MODELS.includes(model);
   if (!valid) return fail(400, 'bad_request');
 

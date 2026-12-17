@@ -1,0 +1,19 @@
+# Nút Back của Android: màn Cân nặng và các tab khác quay về Nhật ký, không thoát app.
+appId: com.linhuachung.gymfood
+---
+- runFlow: setup.yaml
+- tapOn: "Cân nặng và số đo"
+- assertVisible: "Số đo hôm nay"
+- back
+- assertVisible: "Hôm nay"
+- assertNotVisible: "Số đo hôm nay"
+- tapOn: "Cài đặt"
+- assertVisible: "Mục tiêu hiện tại"
+- back
+- assertVisible: "Hôm nay"
+- tapOn: "Lịch tập"
+- back
+- assertVisible: "Hôm nay"
+- tapOn: "Quét nhãn"
+- back
+- assertVisible: "Hôm nay"

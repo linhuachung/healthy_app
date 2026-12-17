@@ -1,0 +1,33 @@
+# Xóa dữ liệu, trỏ app vào mock (e2e/mock-server.mjs) với mã CODE (mặc định: test).
+appId: com.linhuachung.gymfood
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- extendedWaitUntil:
+    visible: "Hôm nay"
+    timeout: 20000
+- assertVisible: "Chưa có Claude API key nên chưa chụp được."
+- tapOn: "Nhập key"
+- tapOn: "https://…"
+- inputText: "http://10.0.2.2:8787"
+- hideKeyboard
+- tapOn: "Lưu địa chỉ"
+# Sau khi lưu, màn còn đang cuộn xuống chỗ bàn phím vừa che: cuộn lên mới thấy dòng xác nhận.
+- scrollUntilVisible:
+    element: "Đang dùng: http://10.0.2.2:8787"
+    direction: UP
+- scrollUntilVisible:
+    element: "Lưu mã"
+- tapOn:
+    text: "Dán mã truy cập"
+    index: 1
+- inputText: ${CODE || "test"}
+- hideKeyboard
+- tapOn: "Lưu mã"
+- scrollUntilVisible:
+    element: "Mã đã lưu trong vùng bảo mật của máy."
+    direction: UP
+- tapOn: "Nhật ký"
+- assertNotVisible: "Chưa có Claude API key nên chưa chụp được."

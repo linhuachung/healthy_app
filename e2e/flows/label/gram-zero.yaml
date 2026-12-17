@@ -1,0 +1,21 @@
+# Gram đã ăn "0": báo "Số gram không đọc được", nút "Thêm vào nhật ký" tắt.
+appId: com.linhuachung.gymfood
+env:
+  SERVER: http://10.0.2.2:8787
+  CODE: test
+---
+- runFlow: setup.yaml
+- runFlow: pick-photo.yaml
+- tapOn: "Phân tích"
+- extendedWaitUntil:
+    visible: "Sữa chua thử"
+    timeout: 15000
+- tapOn:
+    text: "Bạn ăn bao nhiêu.*"
+    index: 1
+- inputText: "0"
+- hideKeyboard
+- assertVisible: "Số gram không đọc được.*"
+- assertVisible:
+    text: "Thêm vào nhật ký"
+    enabled: false

@@ -1,0 +1,21 @@
+# Cần kg-prefill.seed.sh (run-flows.sh tự gọi): đã có một buổi Toàn thân A với squat 42,5 kg x 10.
+# Mở lại buổi A thì kg điền sẵn là "42,5" (dấu phẩy, không phải "42.5") và dòng "Lần trước" cùng dạng.
+appId: com.linhuachung.gymfood
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Hôm nay"
+    timeout: 20000
+- tapOn: "Lịch tập"
+- scrollUntilVisible:
+    element: "Các buổi trong lịch"
+# Buổi tiếp theo là B; mở buổi A trong danh sách rồi "Tập buổi này".
+- tapOn:
+    text: "Toàn thân A"
+    index: 0
+- scrollUntilVisible:
+    element: "Tập buổi này"
+- tapOn: "Tập buổi này"
+- assertVisible: "Lần trước: 42,5 kg × 10"
+- assertVisible: "42,5"
+- assertNotVisible: "42\\.5"

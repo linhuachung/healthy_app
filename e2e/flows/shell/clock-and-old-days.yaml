@@ -1,0 +1,28 @@
+# Cần dữ liệu nhét sẵn bởi clock-and-old-days.seed.sh (run-flows.sh tự gọi): bữa 7:30 hôm nay, bữa 14 và 15 ngày trước.
+# Nhật ký chỉ hiện 14 ngày lịch trước; giờ hiển thị theo ngôn ngữ (07:30 / 7:30 AM).
+appId: com.linhuachung.gymfood
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Hôm nay"
+    timeout: 20000
+- scrollUntilVisible:
+    element: "Bữa sáng thử"
+- assertVisible: "07:30, 20 g protein"
+- scrollUntilVisible:
+    element: "Bữa cũ 14 ngày"
+# Kéo hết cỡ xuống đáy rồi mới kết luận bữa 15 ngày trước không hiện.
+- scroll
+- scroll
+- assertNotVisible: "Bữa cũ 15 ngày"
+- tapOn: "Cài đặt"
+- tapOn: "English"
+- tapOn: "Diary"
+- scrollUntilVisible:
+    element: "Bữa sáng thử"
+- assertVisible: "7:30 AM, 20 g protein"
+- assertNotVisible: "07:30, 20 g protein"
+# Về tiếng Việt cho các flow sau.
+- tapOn: "Settings"
+- tapOn: "Tiếng Việt"
+- assertVisible: "Cài đặt"

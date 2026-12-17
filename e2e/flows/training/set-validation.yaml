@@ -1,0 +1,48 @@
+# kg buổi tập: 99999, -5, abc báo đúng câu khi tick, set không tick được; số đúng tick được; sửa set đã tick thành 99999 thì bỏ tick.
+appId: com.linhuachung.gymfood
+---
+- runFlow: setup.yaml
+- tapOn: "Bắt đầu tập"
+- assertVisible: "0/18 set"
+# Ô rep đã điền sẵn 8.
+- tapOn: "Squat tạ đòn, Set 1, kg"
+- inputText: "99999"
+- tapOn: "Squat tạ đòn, Xong set 1"
+- assertVisible: "Tối đa .* một set. Kiểm tra lại số bạn gõ."
+- assertVisible: "0/18 set"
+# Chạm sát mép phải để con trỏ ở cuối (chữ canh giữa, chạm giữa thì eraseText còn sót ký tự).
+- tapOn:
+    text: "Squat tạ đòn, Set 1, kg"
+    point: "95%,50%"
+- eraseText: 10
+- inputText: "-5"
+- tapOn: "Squat tạ đòn, Xong set 1"
+- assertVisible: "Số kg không đọc được.*"
+- assertVisible: "0/18 set"
+# Chạm sát mép phải để con trỏ ở cuối (chữ canh giữa, chạm giữa thì eraseText còn sót ký tự).
+- tapOn:
+    text: "Squat tạ đòn, Set 1, kg"
+    point: "95%,50%"
+- eraseText: 10
+- inputText: "abc"
+- tapOn: "Squat tạ đòn, Xong set 1"
+- assertVisible: "Số kg không đọc được.*"
+- assertVisible: "0/18 set"
+# Số đúng thì tick được.
+# Chạm sát mép phải để con trỏ ở cuối (chữ canh giữa, chạm giữa thì eraseText còn sót ký tự).
+- tapOn:
+    text: "Squat tạ đòn, Set 1, kg"
+    point: "95%,50%"
+- eraseText: 10
+- inputText: "40"
+- tapOn: "Squat tạ đòn, Xong set 1"
+- assertVisible: "1/18 set"
+# Sửa set đã tick thành số sai thì bỏ tick.
+- hideKeyboard
+# Chạm sát mép phải để con trỏ ở cuối (chữ canh giữa, chạm giữa thì eraseText còn sót ký tự).
+- tapOn:
+    text: "Squat tạ đòn, Set 1, kg"
+    point: "95%,50%"
+- eraseText: 10
+- inputText: "99999"
+- assertVisible: "0/18 set"

@@ -1,0 +1,103 @@
+# Protein / Carb / Fat gõ -5, abc, 99999: báo lỗi chữ đỏ, nút Lưu tắt; xóa trống thì app tự tính lại.
+appId: com.linhuachung.gymfood
+---
+- runFlow: setup.yaml
+- tapOn: "Chụp món"
+- tapOn: "Chọn từ thư viện"
+- tapOn: "Photo taken on .*"
+- extendedWaitUntil:
+    visible: "Đã lưu vào nhật ký.*"
+    timeout: 20000
+- tapOn: "Sửa Cơm trắng"
+- scrollUntilVisible:
+    element: "Tự nhập số"
+- tapOn: "Tự nhập số"
+- scrollUntilVisible:
+    element: "Protein \\(g\\)"
+- tapOn: "57"
+- eraseText
+- inputText: "-5"
+- assertVisible: ".*Số không đọc được.*"
+- assertVisible:
+    text: "Lưu"
+    enabled: false
+- eraseText
+- inputText: "abc"
+- assertVisible: ".*Số không đọc được.*"
+- assertVisible:
+    text: "Lưu"
+    enabled: false
+- eraseText
+- inputText: "99999"
+- assertVisible: ".*Tối đa .*Kiểm tra lại số bạn gõ."
+- assertVisible:
+    text: "Lưu"
+    enabled: false
+- eraseText
+- inputText: "60"
+- assertNotVisible: ".*Số không đọc được.*"
+- assertNotVisible: ".*Tối đa .*Kiểm tra lại số bạn gõ."
+- hideKeyboard
+- assertVisible:
+    text: "Lưu"
+    enabled: true
+# Protein
+- scrollUntilVisible:
+    element: "Protein \\(g\\)"
+    centerElement: true
+- tapOn: "5"
+- eraseText
+- inputText: "-5"
+- assertVisible: "Protein \\(g\\): Số không đọc được.*"
+- assertVisible:
+    text: "Lưu"
+    enabled: false
+- eraseText
+- inputText: "abc"
+- assertVisible: "Protein \\(g\\): Số không đọc được.*"
+- assertVisible:
+    text: "Lưu"
+    enabled: false
+- eraseText
+- inputText: "99999"
+- assertVisible: "Protein \\(g\\): Tối đa .*Kiểm tra lại số bạn gõ."
+- assertVisible:
+    text: "Lưu"
+    enabled: false
+- eraseText
+- inputText: "7"
+- assertNotVisible: "Protein \\(g\\): .*"
+- hideKeyboard
+- assertVisible:
+    text: "Lưu"
+    enabled: true
+# Fat
+- scrollUntilVisible:
+    element: "Fat \\(g\\)"
+    centerElement: true
+- tapOn: "0,6"
+- eraseText
+- inputText: "-5"
+- assertVisible: "Fat \\(g\\): Số không đọc được.*"
+- assertVisible:
+    text: "Lưu"
+    enabled: false
+- eraseText
+- inputText: "abc"
+- assertVisible: "Fat \\(g\\): Số không đọc được.*"
+- assertVisible:
+    text: "Lưu"
+    enabled: false
+- eraseText
+- inputText: "99999"
+- assertVisible: "Fat \\(g\\): Tối đa .*Kiểm tra lại số bạn gõ."
+- assertVisible:
+    text: "Lưu"
+    enabled: false
+- eraseText
+- inputText: "2"
+- assertNotVisible: "Fat \\(g\\): .*"
+- hideKeyboard
+- assertVisible:
+    text: "Lưu"
+    enabled: true

@@ -1,0 +1,21 @@
+# Khôi phục từ file (tiếng Anh): xác nhận ghi số ít "1 meal, 1 workout". Cần file do restore-english.seed.sh đẩy vào Download.
+appId: com.linhuachung.gymfood
+---
+- runFlow: setup.yaml
+- tapOn: "Cài đặt"
+- tapOn: "English"
+- scrollUntilVisible:
+    element: "Restore from a file"
+- tapOn: "Restore from a file"
+- extendedWaitUntil:
+    visible: "gymfood-qe.json"
+    timeout: 15000
+- tapOn: "gymfood-qe.json"
+- scrollUntilVisible:
+    element: "The file has 1 meal, 1 workout and 0 measurements.*"
+- assertVisible: "The file has 1 meal, 1 workout and 0 measurements.*"
+- tapOn: "Cancel"
+- scrollUntilVisible:
+    element: "Tiếng Việt"
+    direction: UP
+- tapOn: "Tiếng Việt"

@@ -1,0 +1,28 @@
+# Flow phụ (run-flows.sh bỏ qua; last-set.yaml gọi). Bớt còn 1 set rồi tick. Cần env NAME (tên bài) và KG ("" nếu bài không có tạ).
+appId: com.linhuachung.gymfood
+---
+- scrollUntilVisible:
+    element: "Bớt set"
+    centerElement: true
+- tapOn: "Bớt set"
+- tapOn: "Bớt set"
+- runFlow:
+    when:
+      true: ${KG != ""}
+    commands:
+      - scrollUntilVisible:
+          element: "${NAME}, Set 1, kg"
+          direction: UP
+          centerElement: true
+      - tapOn: "${NAME}, Set 1, kg"
+      - inputText: ${KG}
+- scrollUntilVisible:
+    element: "${NAME}, Xong set 1"
+    direction: UP
+    centerElement: true
+- tapOn: "${NAME}, Xong set 1"
+- runFlow:
+    when:
+      visible: "Bỏ qua"
+    commands:
+      - tapOn: "Bỏ qua"

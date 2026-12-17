@@ -1,0 +1,14 @@
+# Cộng phút cardio và bỏ lần vừa ghi.
+appId: com.linhuachung.gymfood
+---
+- runFlow: setup.yaml
+- scrollUntilVisible:
+    element: "Bỏ lần vừa ghi|\\+30 phút"
+    centerElement: true
+- assertNotVisible: "Bỏ lần vừa ghi"
+- tapOn: "\\+10 phút"
+- tapOn: "\\+20 phút"
+- tapOn: "\\+30 phút"
+- assertVisible: "60/90 phút"
+- tapOn: "Bỏ lần vừa ghi"
+- assertVisible: "30/90 phút"

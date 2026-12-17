@@ -1,0 +1,59 @@
+# Tự nhập số ở Sửa món: -5, abc, 99999, 0 báo lỗi chữ đỏ, nút Lưu tắt, màn không đóng; số đúng thì Lưu lại được. Ô Fat hiện dấu phẩy (0,6).
+# Cơm trắng: 260 kcal, 5 g protein, 57 g carb, 0,6 g fat.
+appId: com.linhuachung.gymfood
+---
+- runFlow: setup.yaml
+- tapOn: "Chụp món"
+- tapOn: "Chọn từ thư viện"
+- tapOn: "Photo taken on .*"
+- extendedWaitUntil:
+    visible: "Đã lưu vào nhật ký.*"
+    timeout: 20000
+- tapOn: "Sửa Cơm trắng"
+- scrollUntilVisible:
+    element: "Tự nhập số"
+- tapOn: "Tự nhập số"
+- scrollUntilVisible:
+    element: "Calo \\(kcal\\)"
+# E8: ô Fat dùng dấu phẩy (ô Fat xuống hàng thứ hai).
+- scrollUntilVisible:
+    element: "Fat \\(g\\)"
+    centerElement: true
+- assertVisible: "0,6"
+- assertNotVisible: "0\\.6"
+- tapOn: "260"
+- eraseText
+- inputText: "-5"
+- assertVisible: ".*Số không đọc được.*"
+- assertVisible:
+    text: "Lưu"
+    enabled: false
+- eraseText
+- inputText: "abc"
+- assertVisible: ".*Số không đọc được.*"
+- assertVisible:
+    text: "Lưu"
+    enabled: false
+- eraseText
+- inputText: "99999"
+- assertVisible: ".*Tối đa .*Kiểm tra lại số bạn gõ."
+- assertVisible:
+    text: "Lưu"
+    enabled: false
+- eraseText
+- inputText: "0"
+- assertVisible: ".*Món có protein, carb hoặc fat thì calo không thể bằng 0.*"
+- assertVisible:
+    text: "Lưu"
+    enabled: false
+# Vẫn ở màn Sửa món.
+- assertVisible: "Calo \\(kcal\\)"
+# Số đúng thì hết lỗi, Lưu lại được.
+- eraseText
+- inputText: "300"
+- assertNotVisible: ".*Món có protein.*"
+- assertNotVisible: ".*Số không đọc được.*"
+- hideKeyboard
+- assertVisible:
+    text: "Lưu"
+    enabled: true

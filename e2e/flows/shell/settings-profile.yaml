@@ -1,0 +1,42 @@
+# Cài đặt: đổi ngôn ngữ, giao diện, tính mục tiêu theo Mifflin-St Jeor (nam 30 tuổi, 170 cm, 70 kg, 3-5 buổi, Lean body = 2.310 kcal, 140 g).
+appId: com.linhuachung.gymfood
+---
+- runFlow: setup.yaml
+- tapOn: "Cài đặt"
+- assertVisible: "2.200 kcal"
+- tapOn: "English"
+- assertVisible: "Settings"
+- tapOn: "Light"
+- tapOn: "Tiếng Việt"
+- assertVisible: "Cài đặt"
+- tapOn: "Tối"
+- scrollUntilVisible:
+    element: "Tính mục tiêu"
+- tapOn:
+    text: "Tuổi"
+    index: 1
+- inputText: "30"
+- tapOn:
+    text: "Chiều cao \\(cm\\)"
+    index: 1
+- inputText: "170"
+- tapOn:
+    text: "Cân nặng \\(kg\\)"
+    index: 1
+- inputText: "70"
+- hideKeyboard
+- tapOn: "Tính mục tiêu"
+- assertVisible: "2310"
+- assertVisible: "140"
+# Bấm Giảm mỡ: tính lại ngay (tdee * 0,8 hoặc trừ 500).
+# Sau "Tính mục tiêu" màn đang cuộn xuống dưới chip mục tiêu: cuộn lên mới thấy "Giảm mỡ".
+- scrollUntilVisible:
+    element: "Giảm mỡ"
+    direction: UP
+- tapOn: "Giảm mỡ"
+- stopApp
+- launchApp
+- tapOn: "Cài đặt"
+# Mở lại app thì tab Cài đặt ở đầu trang, chip "Giảm mỡ" nằm dưới màn hình.
+- scrollUntilVisible:
+    element: "Giảm mỡ"

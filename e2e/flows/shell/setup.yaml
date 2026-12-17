@@ -1,0 +1,10 @@
+# Xóa dữ liệu, mở app ở tab Nhật ký (chưa có mã). Dùng chung cho các flow shell.
+appId: com.linhuachung.gymfood
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- extendedWaitUntil:
+    visible: "Hôm nay"
+    timeout: 20000

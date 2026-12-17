@@ -1,0 +1,47 @@
+# Kiểm tra kg/rep, kg lan xuống set sau, đồng hồ nghỉ, thêm/bớt set, xong buổi, lịch sử, xóa.
+appId: com.linhuachung.gymfood
+---
+- runFlow: setup.yaml
+- tapOn: "Bắt đầu tập"
+- assertVisible: "0/18 set"
+- tapOn: "Squat tạ đòn, Xong set 1"
+- assertVisible: "Điền số kg rồi mới tick được."
+- tapOn: "Squat tạ đòn, Set 1, kg"
+- inputText: "40"
+# set 3 cũng nhận 40
+- assertVisible:
+    text: "40"
+    index: 2
+- tapOn: "Squat tạ đòn, Set 1, rep"
+- eraseText: 3
+- tapOn: "Squat tạ đòn, Xong set 1"
+- assertVisible: "Điền số rep rồi mới tick được."
+- tapOn: "Squat tạ đòn, Set 1, rep"
+- inputText: "10"
+- tapOn: "Squat tạ đòn, Xong set 1"
+- assertVisible: "1/18 set"
+# Bàn phím đang mở thì che mất đồng hồ nghỉ (xem docs/testing/training.md)
+- hideKeyboard
+- assertVisible: "Nghỉ"
+- assertVisible: "\\+15 giây"
+- tapOn: "Bỏ qua"
+- assertNotVisible: "\\+15 giây"
+- tapOn: "Thêm set"
+- assertVisible: "1/19 set"
+- tapOn: "Bớt set"
+- assertVisible: "1/18 set"
+- assertNotVisible: "Đổi bài"
+- scrollUntilVisible:
+    element: "Xong buổi"
+- tapOn: "Xong buổi"
+- assertVisible: "Đã lưu buổi tập, 1 set"
+- assertVisible: "Toàn thân B"
+- scrollUntilVisible:
+    element: ".*400 kg tổng.*"
+- tapOn: ".*400 kg tổng.*"
+- scrollUntilVisible:
+    element: "Xóa buổi này"
+- assertVisible: "40 kg × 10"
+- tapOn: "Xóa buổi này"
+- tapOn: "Bấm lần nữa để xóa"
+- assertVisible: "Chưa có buổi nào.*"

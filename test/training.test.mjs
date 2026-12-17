@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { strings } from '../src/i18n.ts';
-import { advise, buildPlan, EXERCISES, exercise, finishSession, nextDay, nextOption, startSession, weekStart } from '../src/training.ts';
+import { strings } from '../src/i18n/index.ts';
+import { weekStart } from '../src/domain/shared/dates.ts';
+import { EXERCISES, exercise, nextOption } from '../src/domain/training/exercises.ts';
+import { buildPlan, nextDay } from '../src/domain/training/plan.ts';
+import { advise } from '../src/domain/training/progress.ts';
+import { finishSession, startSession } from '../src/domain/training/session.ts';
 
 const goals = ['bulk', 'cut', 'lean', 'maintain'];
 const days = [3, 4, 5, 6];

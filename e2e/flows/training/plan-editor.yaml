@@ -1,0 +1,18 @@
+# Đổi mục tiêu, số buổi, chỗ tập; còn nguyên sau khi mở lại app.
+appId: com.linhuachung.gymfood
+---
+- runFlow: setup.yaml
+- tapOn: "Đổi lịch"
+- tapOn: "Tăng cơ"
+- tapOn: "6 buổi"
+- tapOn: "Ở nhà"
+- assertVisible: "Tăng cơ, 6 buổi một tuần, tập ở nhà"
+- assertVisible: "Ở nhà cần một cặp tạ đơn.*"
+- assertVisible: "Đẩy ngực nằm sàn"
+- stopApp
+- launchApp
+- tapOn: "Lịch tập"
+- assertVisible: "Tăng cơ, 6 buổi một tuần, tập ở nhà"
+- assertVisible: "0/6 buổi"
+- scrollUntilVisible:
+    element: "Phần ăn uống đang tính theo mục tiêu Lean body.*"

@@ -1,0 +1,52 @@
+# Tự gõ calo (300) rồi đổi cách nấu cùng lần sửa: máy chủ tính lại (mock trả 400) nhưng số tự gõ vẫn giữ.
+# Cơm trắng 300 + Sườn nướng 320 = 620. Phần sau thử cùng việc đó với đổi tên.
+appId: com.linhuachung.gymfood
+---
+- runFlow: setup.yaml
+- tapOn: "Chụp món"
+- tapOn: "Chọn từ thư viện"
+- tapOn: "Photo taken on .*"
+- extendedWaitUntil:
+    visible: "Đã lưu vào nhật ký.*"
+    timeout: 20000
+- tapOn: "Sửa Cơm trắng"
+- scrollUntilVisible:
+    element: "Tự nhập số"
+- tapOn: "Tự nhập số"
+- scrollUntilVisible:
+    element: "Calo \\(kcal\\)"
+- tapOn: "260"
+- eraseText
+- inputText: "300"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Chiên"
+- tapOn: "Chiên"
+- tapOn: "Lưu"
+# Chờ tính lại xong: hết dòng "Chưa tính lại".
+- extendedWaitUntil:
+    notVisible: "Chưa tính lại calo theo thay đổi vừa rồi."
+    timeout: 20000
+- assertVisible: "620"
+- assertNotVisible: "720"
+# Đổi tên (không đụng cách nấu) cùng lúc tự gõ calo 100: máy chủ tính lại (mock trả 400) nhưng 100 vẫn giữ. 300 + 100 = 400.
+- tapOn: "Sửa Sườn nướng"
+- tapOn: "Tên món"
+- eraseText: 30
+- inputText: "Sườn áp chảo"
+- scrollUntilVisible:
+    element: "Tự nhập số"
+- tapOn: "Tự nhập số"
+- scrollUntilVisible:
+    element: "Calo \\(kcal\\)"
+- tapOn: "320"
+- eraseText
+- inputText: "100"
+- hideKeyboard
+- tapOn: "Lưu"
+- extendedWaitUntil:
+    notVisible: "Chưa tính lại calo theo thay đổi vừa rồi."
+    timeout: 20000
+- assertVisible: "Sửa Sườn áp chảo"
+- assertVisible: "400"
+- assertNotVisible: "700"

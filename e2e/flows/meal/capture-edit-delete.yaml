@@ -1,0 +1,69 @@
+# Chọn ảnh từ thư viện -> kết quả -> sửa khẩu phần, tự nhập calo, đổi cách nấu -> xóa và hoàn tác.
+# Cần /sdcard/Pictures/meal.png trên máy.
+appId: com.linhuachung.gymfood
+---
+- runFlow: setup.yaml
+- tapOn: "Chụp món"
+- tapOn: "Chọn từ thư viện"
+- tapOn: "Photo taken on .*"
+- extendedWaitUntil:
+    visible: "Đã lưu vào nhật ký.*"
+    timeout: 20000
+- assertVisible: "580"
+- assertVisible: "Bữa này: 26% calo, 25% protein"
+
+# Khẩu phần x2 rồi lưu
+- tapOn: "Sửa Sườn nướng"
+- tapOn: "× 2"
+- assertVisible: "640"
+- tapOn: "Lưu"
+- assertVisible: "900"
+
+# Hủy thì không đổi
+- tapOn: "Sửa Cơm trắng"
+- tapOn: "Thêm 10 gram"
+- tapOn: "Hủy"
+- assertVisible: "900"
+
+# Tự nhập calo: giữ đúng số đã gõ
+- tapOn: "Sửa Cơm trắng"
+- scrollUntilVisible:
+    element: "Tự nhập số"
+- tapOn: "Tự nhập số"
+- scrollUntilVisible:
+    element: "Calo \\(kcal\\)"
+- tapOn: "260"
+- eraseText
+- inputText: "300"
+- hideKeyboard
+- tapOn: "Lưu"
+- assertVisible: "940"
+
+# Đổi cách nấu: hỏi lại máy chủ (mock trả 400 kcal)
+- tapOn: "Sửa Cơm trắng"
+- scrollUntilVisible:
+    element: "Chiên"
+- tapOn: "Chiên"
+- tapOn: "Lưu"
+- extendedWaitUntil:
+    visible: "1\\.040"
+    timeout: 20000
+
+# Không ăn món / khôi phục
+- tapOn: "Sửa Sườn nướng"
+- scrollUntilVisible:
+    element: "Không ăn món này"
+- tapOn: "Không ăn món này"
+- scrollUntilVisible:
+    element: "Khôi phục"
+- assertVisible: "Đã xóa: Sườn nướng \\(không ăn\\)"
+- tapOn: "Khôi phục"
+
+# Xóa bữa rồi hoàn tác
+- scrollUntilVisible:
+    element: "Xóa bữa này"
+- tapOn: "Xóa bữa này"
+- assertVisible: "Đã xóa bữa"
+- tapOn: "Hoàn tác"
+- scrollUntilVisible:
+    element: "Cơm trắng, Sườn nướng.*"

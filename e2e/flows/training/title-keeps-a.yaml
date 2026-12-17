@@ -1,0 +1,25 @@
+# Đổi giáo án (4 buổi) giữa buổi Toàn thân A: tiêu đề buổi đang dở vẫn là "Toàn thân A", không mất chữ A.
+appId: com.linhuachung.gymfood
+---
+- runFlow: setup.yaml
+- tapOn: "Bắt đầu tập"
+- assertVisible: "Toàn thân A"
+- tapOn: "Quay lại"
+- tapOn: "Đổi lịch"
+- tapOn: "4 buổi"
+- tapOn: "Đóng"
+- assertVisible: "Tập tiếp buổi đang dở"
+- tapOn: "Tập tiếp buổi đang dở"
+- assertVisible: "Toàn thân A"
+# Xong buổi: dòng lịch sử cũng giữ chữ A (giáo án mới không còn buổi này).
+- tapOn: "Squat tạ đòn, Set 1, kg"
+- inputText: "40"
+- tapOn: "Squat tạ đòn, Xong set 1"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Xong buổi"
+- tapOn: "Xong buổi"
+- assertVisible: "Đã lưu buổi tập, 1 set"
+- scrollUntilVisible:
+    element: ".*320 kg tổng.*"
+- assertVisible: ".*Toàn thân A.*"

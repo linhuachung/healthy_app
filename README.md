@@ -75,16 +75,21 @@ Máy chủ chỉ nhận hai model của app, tối đa 4 ảnh, 20 lần mỗi p
     npm install
     npm run typecheck
     npm test
+    npm run check:bundle # đóng gói thử cả Android và iOS
     npm start            # Metro, rồi npm run android (cần Android SDK, JDK 17) hoặc npm run ios (cần Mac)
 
-- `src/ai/prompts.ts`: câu lệnh gửi cho Claude.
-- `src/ai/provider.ts`: gọi Claude API trực tiếp hoặc qua máy chủ.
-- `server/`: máy chủ trung gian.
-- `src/logic.ts`: tính calo, độ đúng, mục tiêu.
-- `src/training.ts`: thư viện bài tập, khung lịch, số set và rep, gợi ý tăng tạ.
-- `src/body.ts`, `src/suggest.ts`, `src/barcode.ts`, `src/backup.ts`: cân nặng, gợi ý ăn, mã vạch, sao lưu.
-- `src/device/`: phần dùng tính năng của máy (camera, thông báo, file, sức khỏe).
-- `src/screens/`: các màn hình.
-- `src/i18n.ts`: toàn bộ chữ tiếng Việt và tiếng Anh. Sửa câu chữ ở đây.
-- `src/theme.ts`: hai bảng màu. Font nằm ở `assets/fonts/`.
-- `src/viz.tsx`: đồng hồ calo, thanh đạm. `src/art.tsx`: khung ngắm, vành nút chụp.
+Đọc [docs/CONTEXT.md](docs/CONTEXT.md) trước: lịch sử, các quyết định, cách chạy, việc chưa kiểm chứng.
+
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): các lớp, luật phụ thuộc, luồng dữ liệu, cách thêm tính năng.
+- [docs/FEATURES.md](docs/FEATURES.md) · [docs/PERSISTENCE.md](docs/PERSISTENCE.md) · [docs/CONVENTIONS.md](docs/CONVENTIONS.md) · [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md) · [docs/adr/](docs/adr/)
+
+| Muốn sửa | Chỗ |
+| --- | --- |
+| Câu dặn gửi Claude | `src/infra/ai/prompts.ts` |
+| Cách gọi Claude | `src/infra/ai/claudeTransport.ts` |
+| Công thức calo, độ đúng | `src/domain/settings/targets.ts`, `src/domain/meals/learning.ts` |
+| Bài tập, khung lịch, gợi ý tạ | `src/domain/training/` |
+| Màn hình | `src/features/<tính năng>/` |
+| Chữ tiếng Việt, tiếng Anh | `src/i18n/vi.ts`, `en.ts` |
+| Màu, nút, hình vẽ | `src/ui/` |
+| Máy chủ trung gian | `server/` |

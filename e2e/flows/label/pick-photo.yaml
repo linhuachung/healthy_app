@@ -1,0 +1,7 @@
+# Chọn ảnh đầu tiên trong photo picker của hệ thống. Máy phải có sẵn ít nhất một ảnh.
+appId: com.linhuachung.gymfood
+---
+- tapOn: "Chọn từ thư viện"
+- tapOn:
+    text: "Photo taken on.*"
+    index: 0

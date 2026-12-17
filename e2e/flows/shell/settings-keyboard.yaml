@@ -1,0 +1,13 @@
+# Bàn phím đang mở (không hideKeyboard) mà vẫn bấm được "Lưu địa chỉ": nút không bị bàn phím che.
+# Nếu nút nằm dưới bàn phím thì cú bấm rơi vào phím và địa chỉ không được lưu.
+appId: com.linhuachung.gymfood
+---
+- runFlow: setup.yaml
+- tapOn: "Cài đặt"
+- tapOn: "Địa chỉ máy chủ"
+- inputText: "http://10.0.2.2:8787"
+- tapOn: "Lưu địa chỉ"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Đang dùng: http://10.0.2.2:8787"
+    direction: UP

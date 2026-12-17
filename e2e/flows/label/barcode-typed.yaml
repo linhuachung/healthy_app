@@ -1,0 +1,22 @@
+# Gõ mã vạch, tra Open Food Facts thật (cần mạng), AI giả chấm điểm.
+appId: com.linhuachung.gymfood
+env:
+  SERVER: http://10.0.2.2:8787
+  CODE: test
+---
+- runFlow: setup.yaml
+- tapOn: "Quét mã vạch"
+- runFlow:
+    when:
+      visible: "While using the app"
+    commands:
+      - tapOn: "While using the app"
+- tapOn:
+    text: "Hoặc gõ số dưới mã vạch"
+    index: 1
+- inputText: "5449000000996"
+- tapOn: "Tra"
+- extendedWaitUntil:
+    visible: "Số liệu lấy từ Open Food Facts.*"
+    timeout: 30000
+- assertVisible: "Trong 100 g / 100 ml"

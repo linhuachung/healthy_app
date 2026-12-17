@@ -1,0 +1,18 @@
+# "Ăn gì tiếp?": gợi ý khi chưa ăn gì, đổi trang, thêm thành bữa mới.
+appId: com.linhuachung.gymfood
+---
+- runFlow: setup.yaml
+- tapOn: "Ăn gì tiếp\\?"
+- assertVisible: "Còn 2\\.200 kcal, thiếu 130 g protein\\."
+- scrollUntilVisible:
+    element: "Gợi ý khác"
+- tapOn: "Gợi ý khác"
+- scrollUntilVisible:
+    element: "Ăn món này"
+- tapOn:
+    text: "Ăn món này"
+    index: 0
+- assertNotVisible: "Gợi ý khác"
+- scrollUntilVisible:
+    element: "Các bữa hôm nay"
+- assertNotVisible: "Chưa có bữa nào.*"

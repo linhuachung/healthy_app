@@ -1,0 +1,12 @@
+# Cân nặng 700: câu báo nêu tên ô và khoảng hợp lệ 25 đến 350.
+appId: com.linhuachung.gymfood
+---
+- runFlow: setup.yaml
+- tapOn: "Cân nặng và số đo"
+- tapOn:
+    text: "Cân nặng \\(kg\\)"
+    index: 1
+- inputText: "700"
+- hideKeyboard
+- tapOn: "Lưu số đo"
+- assertVisible: "Cân nặng \\(kg\\): số trông không đúng. Gõ số từ 25 đến 350."

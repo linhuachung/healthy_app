@@ -1,0 +1,30 @@
+# Lỗi và không thấy món. Mặc định CODE=empty; errors-bad.yaml và errors-limit.yaml gọi lại flow này với mã khác.
+appId: com.linhuachung.gymfood
+env:
+  CODE: empty
+---
+- runFlow: setup.yaml
+- tapOn: "Chụp món"
+- tapOn: "Chọn từ thư viện"
+- tapOn: "Photo taken on .*"
+- runFlow:
+    when:
+      true: ${CODE == 'empty'}
+    commands:
+      - extendedWaitUntil:
+          visible: "Không thấy món ăn trong ảnh, nên chưa lưu gì."
+          timeout: 20000
+      - assertVisible: "Chụp lại"
+      - tapOn: "Tự thêm món"
+      - assertVisible: "Chưa có món nào. Bấm Thêm món."
+- runFlow:
+    when:
+      true: ${CODE == 'bad' || CODE == 'limit'}
+    commands:
+      - extendedWaitUntil:
+          visible: "${CODE == 'bad' ? 'Mã truy cập không đúng.' : 'Gửi liên tục quá hoặc hết hạn mức.*'}"
+          timeout: 20000
+      - assertVisible: "Thử lại"
+      - assertVisible: "Chụp ảnh khác"
+      - tapOn: "Bỏ ảnh này"
+      - assertVisible: "Chụp trọn tô hoặc đĩa"

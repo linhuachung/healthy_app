@@ -92,3 +92,6 @@ server/.dev.vars
 # script tạo repo, chỉ chạy một lần
 tao-repo.bat
 tao-repo.log
+
+# kiểm tra đóng gói
+.bundle-check/

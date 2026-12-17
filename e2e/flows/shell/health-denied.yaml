@@ -1,0 +1,17 @@
+# Health Connect: không cấp quyền thì báo cần bật quyền (cần máy có Health Connect, Android 14+).
+# Không dùng setup.yaml: nó cấp "all: allow" nên cả quyền health.* được cấp sẵn, bấm đồng bộ đi thẳng tới số bước.
+appId: com.linhuachung.gymfood
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: deny
+- extendedWaitUntil:
+    visible: "Hôm nay"
+    timeout: 20000
+- tapOn: "Cân nặng và số đo"
+- scrollUntilVisible:
+    element: "Đồng bộ với ứng dụng Sức khỏe"
+- tapOn: "Đồng bộ với ứng dụng Sức khỏe"
+- tapOn: "Go back"
+- assertVisible: "Chưa cho phép đọc dữ liệu sức khỏe. Bật trong phần cài đặt quyền của máy."

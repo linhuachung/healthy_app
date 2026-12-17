@@ -1,0 +1,25 @@
+# Buổi đang dở còn nguyên sau khi tắt app; bỏ buổi phải bấm hai lần khi đã tick.
+appId: com.linhuachung.gymfood
+---
+- runFlow: setup.yaml
+- tapOn: "Bắt đầu tập"
+- tapOn: "Đổi bài"
+- assertVisible: "Đạp đùi"
+- tapOn: "Đạp đùi, Set 1, kg"
+- inputText: "30"
+- tapOn: "Đạp đùi, Xong set 1"
+- assertVisible: "1/18 set"
+- stopApp
+- launchApp
+- tapOn: "Lịch tập"
+- assertVisible: "1/18 set"
+- tapOn: "Quay lại"
+- assertVisible: "Tập tiếp buổi đang dở"
+- assertNotVisible: "Bắt đầu tập"
+- tapOn: "Tập tiếp buổi đang dở"
+- scrollUntilVisible:
+    element: "Bỏ buổi này"
+- tapOn: "Bỏ buổi này"
+- tapOn: "Bấm lần nữa để bỏ.*"
+- assertVisible: "Bắt đầu tập"
+- assertVisible: "0/3 buổi"
