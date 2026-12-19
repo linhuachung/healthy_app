@@ -1,17 +1,13 @@
-# Đặt lại app, nhập máy chủ giả và mã truy cập. Chạy: maestro test -e CODE=test <flow này được gọi bằng runFlow>.
+# Đặt lại app rồi mở tab Quét nhãn. Không nhập gì cả; CODE khác "test" thì nhập mã thử để giả lỗi.
 appId: com.linhuachung.gymfood
 ---
 - launchApp:
     clearState: true
-- tapOn: "Cài đặt"
-- tapOn: "Địa chỉ máy chủ"
-- inputText: ${SERVER}
-- hideKeyboard
-- tapOn: "Lưu địa chỉ"
-- scrollUntilVisible:
-    element: "Lưu mã"
-- tapOn: "Dán mã truy cập"
-- inputText: ${CODE}
-- hideKeyboard
-- tapOn: "Lưu mã"
+- extendedWaitUntil:
+    visible: "Hôm nay"
+    timeout: 20000
+- runFlow:
+    when:
+      true: ${typeof CODE !== 'undefined' && CODE != 'test'}
+    file: ../shared/test-code.yaml
 - tapOn: "Quét nhãn"

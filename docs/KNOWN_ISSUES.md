@@ -1,5 +1,16 @@
 # Lỗi đã biết
 
+## Từ vòng 5 (19/12/2026)
+
+- Thông báo hết giờ nghỉ ở set đầu: đã sửa trong mã (xin quyền sớm, kiểm lại giờ). Cần máy thật có khóa màn hình để chắc.
+- Ai cố tình gõ đúng 2.200 kcal và 130 g mà không điền hồ sơ thì vẫn thấy dải "chưa đặt mục tiêu".
+- Nhãn chụp bằng ảnh: đồ uống hay đồ ăn là do AI nói; AI nói sai thì lưới chặn dùng sai bảng mốc.
+- Sữa có đường tự nhiên trên 5 g/100 ml bị giữ ở "Vừa phải" (thuế của Anh miễn cho đồ uống từ 75% sữa, app không biết tỉ lệ sữa).
+- Chụp xong rồi app bị tắt hẳn khi đang nhận diện: mất ảnh đó (D01).
+- Đang sửa món mà bấm Back thì bỏ thay đổi, không hỏi lại. Hủy lúc đang nhận diện không ngắt được yêu cầu đã gửi, vẫn trừ lượt.
+- Khôi phục sao lưu: bấm đôi có thể hiện lỗi giả; file rỗng vẫn khôi phục được (xóa sạch dữ liệu, có hiện "0 bữa ăn"); file từ bản app mới hơn bị báo là "không phải bản sao lưu".
+- Chưa có trang quyền riêng tư và nút xóa toàn bộ dữ liệu. **Phải có trước khi đưa app cho người ngoài.**
+
 Các lỗi này **có từ trước** đợt tách module. Đợt đó cố ý giữ nguyên hành vi nên chưa sửa. Sửa thì làm riêng, kèm test.
 
 ## Lỗi do tester tìm ra, chưa sửa (15/12/2026)

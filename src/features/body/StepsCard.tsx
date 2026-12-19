@@ -13,7 +13,12 @@ export function StepsCard({ steps, error, onSync }: { steps: DaySteps[] | null; 
   return (
     <Card>
       <Text style={text.name}>{t.body.steps}</Text>
-      {steps ? (
+      {steps && !steps.some((day) => day.steps > 0) ? (
+        <>
+          <Text style={text.body}>{t.body.stepsEmpty}</Text>
+          <Button label={t.body.showSteps} kind="ghost" onPress={onSync} />
+        </>
+      ) : steps ? (
         <>
           <Text style={num(40, c.text, true)}>{t.fmt(steps[steps.length - 1].steps)}</Text>
           {steps.map((day) => (

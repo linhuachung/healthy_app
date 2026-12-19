@@ -1,83 +1,123 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createClaudeTransport } from '../src/infra/ai/claudeTransport.ts';
-import { fakeKeys } from '../src/testing/fakes.ts';
+import { createCredentials } from '../src/infra/secrets/credentials.ts';
+import { memorySecrets } from '../src/testing/fakes.ts';
 
-const input = { prompt: 'p', images: ['QUJD'], schema: { type: 'object' }, model: 'claude-sonnet-5-5' };
+const input = { task: { kind: 'label', lang: 'vi', goal: 'cut' }, images: ['QUJD'], model: 'claude-sonnet-5-5' };
 const ok = { stop_reason: 'end_turn', content: [{ type: 'thinking', thinking: '' }, { type: 'text', text: '{"dishes":[]}' }] };
 
-function setup(keys, status = 200, body = ok) {
+/** `answers`: câu trả lời của /v1/analyze theo thứ tự; câu cuối lặp lại. Mỗi lần đăng ký cấp mã t1, t2... */
+function setup({ server = 'https://proxy.test', token = '', answers = [[200, ok]], registerAnswer } = {}) {
   const sent = [];
+  let issued = 0;
   const fetch = async (url, init) => {
     sent.push({ url, ...init });
+    const [status, body] = url.endsWith('/v1/register') ? (registerAnswer ?? [200, { token: `t${++issued}` }]) : answers.length > 1 ? answers.shift() : answers[0];
     return { ok: status < 300, status, json: async () => body };
   };
-  return { sent, transport: createClaudeTransport({ credentials: fakeKeys(keys), fetch }) };
+  const secrets = memorySecrets({ device_token: token, api_key: 'khóa cũ', access_code: 'mã cũ' });
+  return { sent, secrets, transport: createClaudeTransport({ credentials: createCredentials(secrets, server), fetch }) };
 }
+const paths = (sent) => sent.map((s) => [new URL(s.url).pathname, s.headers.authorization]);
 
-test('thiếu khóa thì báo ngay, không gửi gì', async () => {
-  const { sent, transport } = setup({});
-  await assert.rejects(transport.askJson(input), /no_key/);
-  assert.equal(sent.length, 0);
-});
-
-test('gọi thẳng: đúng địa chỉ, header, ảnh, schema; đọc được JSON sau khối suy nghĩ', async () => {
-  const { sent, transport } = setup({ key: 'test-key' });
+test('lần đầu tự xin mã rồi gửi việc; lần sau dùng lại mã đã lưu', async () => {
+  const { sent, secrets, transport } = setup();
   assert.deepEqual(await transport.askJson(input), { dishes: [] });
-  const body = JSON.parse(sent[0].body);
-  assert.equal(sent[0].url, 'https://api.anthropic.com/v1/messages');
-  assert.equal(sent[0].method, 'POST');
-  assert.equal(sent[0].headers['x-api-key'], 'test-key');
-  assert.equal(sent[0].headers['anthropic-version'], '2026-10-21');
-  assert.deepEqual([body.model, body.max_tokens, body.output_config.effort, body.output_config.format.type], ['claude-sonnet-5-5', 16000, 'medium', 'json_schema']);
-  assert.equal(body.messages[0].content[0].source.data, 'QUJD');
-  assert.equal(body.messages[0].content[1].text, 'p');
-  assert.equal(body.temperature, undefined);
+  await transport.askJson(input);
+  assert.deepEqual(paths(sent), [['/v1/register', undefined], ['/v1/analyze', 'Bearer t1'], ['/v1/analyze', 'Bearer t1']]);
+  assert.deepEqual(JSON.parse(sent[1].body), input);
+  assert.equal(await secrets.get('device_token'), 't1');
+  assert.deepEqual([await secrets.get('api_key'), await secrets.get('access_code')], ['', ''], 'dọn khóa của bản cũ');
 });
 
-test('lỗi API thành mã lỗi', async () => {
+test('hai việc cùng lúc chỉ xin mã một lần', async () => {
+  const { sent, transport } = setup();
+  await Promise.all([transport.askJson(input), transport.askJson(input)]);
+  assert.equal(sent.filter((s) => s.url.endsWith('/v1/register')).length, 1);
+});
+
+test('mã hết hiệu lực thì xin mã mới và gửi lại đúng một lần', async () => {
+  const fresh = setup({ token: 'cũ', answers: [[401, {}], [200, ok]] });
+  assert.deepEqual(await fresh.transport.askJson(input), { dishes: [] });
+  assert.deepEqual(paths(fresh.sent), [['/v1/analyze', 'Bearer cũ'], ['/v1/register', undefined], ['/v1/analyze', 'Bearer t1']]);
+  const stuck = setup({ token: 'cũ', answers: [[401, {}]] });
+  await assert.rejects(stuck.transport.askJson(input), /upstream_unreachable/);
+  assert.equal(stuck.sent.length, 3);
+});
+
+test('vùng bảo mật hỏng vẫn dùng được trong phiên này', async () => {
+  const broken = { get: async () => '', set: async () => { throw new Error('keystore'); } };
+  const called = [];
+  const fetch = async (url) => (called.push(new URL(url).pathname), { ok: true, status: 200, json: async () => (url.endsWith('register') ? { token: 't' } : ok) });
+  const transport = createClaudeTransport({ credentials: createCredentials(broken, 'https://proxy.test'), fetch });
+  await transport.askJson(input);
+  await transport.askJson(input);
+  assert.deepEqual(called, ['/v1/register', '/v1/analyze', '/v1/analyze']);
+});
+
+test('lỗi thành mã lỗi, không bao giờ đưa chữ kỹ thuật ra màn hình', async () => {
+  const say = (message) => ({ error: { message } });
   for (const [status, body, code] of [
-    [401, {}, /bad_key/],
-    [429, {}, /rate_limit/],
-    [529, {}, /overloaded/],
-    [500, { error: { message: 'boom' } }, /boom/],
-    [500, null, /HTTP 500 \(Claude API\)/],
-    [200, { stop_reason: 'refusal', content: [] }, /refused/],
-    [200, { stop_reason: 'max_tokens', content: [] }, /truncated/],
-    [200, { stop_reason: 'end_turn', content: [{ type: 'text', text: 'không phải JSON' }] }, /unreadable_reply/],
+    [429, {}, /^Error: rate_limit$/],
+    [429, say('daily_limit'), /^Error: daily_limit$/],
+    [429, say('service_full'), /^Error: service_full$/],
+    [529, {}, /^Error: overloaded$/],
+    [503, say('server_key_invalid'), /^Error: server_key_invalid$/],
+    [500, say('boom'), /^Error: upstream_unreachable$/],
+    [502, null, /^Error: upstream_unreachable$/],
+    [200, { stop_reason: 'refusal', content: [] }, /^Error: refused$/],
+    [200, { stop_reason: 'max_tokens', content: [] }, /^Error: truncated$/],
+    [200, { stop_reason: 'end_turn', content: [{ type: 'text', text: 'không phải JSON' }] }, /^Error: unreadable_reply$/],
   ]) {
-    await assert.rejects(setup({ key: 'k' }, status, body).transport.askJson(input), code);
+    await assert.rejects(setup({ token: 't', answers: [[status, body]] }).transport.askJson(input), code);
   }
+  await assert.rejects(setup({ registerAnswer: [429, {}] }).transport.askJson(input), /rate_limit/);
+  await assert.rejects(setup({ registerAnswer: [200, {}] }).transport.askJson(input), /upstream_unreachable/);
 });
 
 test('mất mạng và quá giờ', async () => {
-  const broken = createClaudeTransport({ credentials: fakeKeys({ key: 'k' }), fetch: async () => { throw new TypeError('net'); } });
+  const credentials = createCredentials(memorySecrets({ device_token: 't' }), 'https://proxy.test');
+  const broken = createClaudeTransport({ credentials, fetch: async () => { throw new TypeError('net'); } });
   await assert.rejects(broken.askJson(input), /network/);
   const hang = (url, init) => new Promise((_, reject) => init.signal.addEventListener('abort', () => reject(new Error('aborted'))));
-  const slow = createClaudeTransport({ credentials: fakeKeys({ key: 'k' }), fetch: hang, timeoutMs: 5 });
-  await assert.rejects(slow.askJson(input), /timeout/);
+  await assert.rejects(createClaudeTransport({ credentials, fetch: hang, timeoutMs: 5 }).askJson(input), /timeout/);
 });
 
-test('có máy chủ thì gửi mã truy cập, không gửi API key', async () => {
-  await assert.rejects(setup({ server: 'https://proxy.test', key: 'k' }).transport.askJson(input), /no_key/);
-  const { sent, transport } = setup({ server: 'https://proxy.test', code: 'alice', key: 'k' });
-  assert.deepEqual(await transport.askJson(input), { dishes: [] });
-  assert.equal(sent[0].url, 'https://proxy.test/v1/analyze');
-  assert.equal(sent[0].headers.authorization, 'Bearer alice');
-  assert.equal(sent[0].headers['x-api-key'], undefined);
-  assert.deepEqual(JSON.parse(sent[0].body), input);
-  await assert.rejects(setup({ server: 'https://proxy.test', code: 'a' }, 401, {}).transport.askJson(input), /bad_code/);
-  await assert.rejects(setup({ server: 'http://proxy.test', code: 'a' }).transport.askJson(input), /bad_server/);
-});
-
-test('http tới máy đang chạy emulator chỉ được trong bản debug', async () => {
-  const keys = { server: 'http://10.0.2.2:8787', code: 'test' };
-  await assert.rejects(setup(keys).transport.askJson(input), /bad_server/);
+test('chưa điền địa chỉ máy chủ, hoặc địa chỉ không an toàn, thì không gửi gì', async () => {
+  for (const [server, code] of [['', /no_server/], ['http://proxy.test', /bad_server/], ['http://10.0.2.2:8787', /bad_server/]]) {
+    const { sent, transport } = setup({ server });
+    await assert.rejects(transport.askJson(input), code);
+    assert.equal(sent.length, 0);
+  }
+  // http tới máy đang chạy emulator chỉ được trong bản debug.
   globalThis.__DEV__ = true;
   try {
-    assert.deepEqual(await setup(keys).transport.askJson(input), { dishes: [] });
-    await assert.rejects(setup({ server: 'http://evil.test', code: 'x' }).transport.askJson(input), /bad_server/);
+    assert.deepEqual(await setup({ server: 'http://10.0.2.2:8787' }).transport.askJson(input), { dishes: [] });
+    await assert.rejects(setup({ server: 'http://evil.test' }).transport.askJson(input), /bad_server/);
   } finally {
     delete globalThis.__DEV__;
   }
+});
+
+test('mở app là tự kết nối: xin mã sẵn, không báo lỗi khi mất mạng, không xin lại khi đã có', async () => {
+  const first = setup();
+  await Promise.all([first.transport.connect(), first.transport.askJson(input)]);
+  assert.deepEqual(paths(first.sent), [['/v1/register', undefined], ['/v1/analyze', 'Bearer t1']], 'mở app rồi chụp ngay vẫn chỉ xin một mã');
+  await first.transport.connect();
+  assert.equal(first.sent.length, 2);
+
+  let online = false;
+  const fetch = async (url) => {
+    if (!online) throw new TypeError('net');
+    return { ok: true, status: 200, json: async () => (url.endsWith('register') ? { token: 't' } : ok) };
+  };
+  const offline = createClaudeTransport({ credentials: createCredentials(memorySecrets({}), 'https://proxy.test'), fetch });
+  await offline.connect();
+  online = true;
+  assert.deepEqual(await offline.askJson(input), { dishes: [] });
+
+  const noServer = setup({ server: '' });
+  await noServer.transport.connect();
+  assert.equal(noServer.sent.length, 0);
 });

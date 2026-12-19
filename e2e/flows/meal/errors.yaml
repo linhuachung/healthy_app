@@ -19,10 +19,10 @@ env:
       - assertVisible: "Chưa có món nào. Bấm Thêm món."
 - runFlow:
     when:
-      true: ${CODE == 'bad' || CODE == 'limit'}
+      true: ${CODE != 'empty'}
     commands:
       - extendedWaitUntil:
-          visible: "${CODE == 'bad' ? 'Mã truy cập không đúng.' : 'Gửi liên tục quá hoặc hết hạn mức.*'}"
+          visible: "${CODE == 'bad' ? 'Phần nhận diện đang tạm ngưng.*' : CODE == 'daily' ? 'Hôm nay bạn đã dùng hết lượt.*' : 'Gửi liên tục quá.*'}"
           timeout: 20000
       - assertVisible: "Thử lại"
       - assertVisible: "Chụp ảnh khác"

@@ -3,6 +3,8 @@ appId: com.linhuachung.gymfood
 ---
 - runFlow: setup.yaml
 - tapOn: "Cài đặt"
+- scrollUntilVisible:
+    element: "English"
 - tapOn: "English"
 - scrollUntilVisible:
     element: "Restore from a file"

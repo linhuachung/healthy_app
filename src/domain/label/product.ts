@@ -5,11 +5,20 @@ export interface Product {
   name: string;
   ingredients: string;
   allergens: string[];
+  /** true khi Open Food Facts xếp vào đồ uống; không rõ thì bỏ trống. */
+  liquid?: boolean;
   per100: LabelResult['per100'];
 }
 
 export const cleanCode = (code: string) => code.replace(/\D/g, '');
 export const validCode = (code: string) => /^\d{8,14}$/.test(code);
+
+/** "Nutella" của "Ferrero,Nutella" thành "Nutella (Ferrero)": bỏ thương hiệu đã nằm trong tên, chỉ giữ thương hiệu đầu còn lại. */
+export function productTitle(name: string, brands: string): string {
+  const key = (s: string) => s.normalize('NFC').toLowerCase();
+  const brand = brands.split(',').map((b) => b.trim()).filter((b) => b && !key(name).includes(key(b)))[0];
+  return name && brand ? `${name} (${brand})` : name || brand || '';
+}
 
 /** Trả về null khi không có sản phẩm hoặc không có gì để đánh giá. */
 export function parseProduct(raw: unknown): Product | null {
@@ -23,9 +32,10 @@ export function parseProduct(raw: unknown): Product | null {
   };
   const text = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
   const product: Product = {
-    name: [text(p.product_name, 80), text(p.brands, 40)].filter(Boolean).join(', '),
+    name: productTitle(text(p.product_name, 80), text(p.brands, 40)),
     ingredients: text(p.ingredients_text, 2000),
     allergens: Array.isArray(p.allergens_tags) ? p.allergens_tags.filter((a: unknown) => typeof a === 'string').map((a: string) => a.replace(/^\w\w:/, '')).slice(0, 20) : [],
+    ...(Array.isArray(p.categories_tags) && p.categories_tags.includes('en:beverages') ? { liquid: true } : {}),
     per100: {
       kcal: value('energy-kcal_100g'),
       protein: value('proteins_100g'),

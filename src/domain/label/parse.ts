@@ -17,6 +17,7 @@ export function parseLabel(raw: unknown): LabelResult {
     reasons: list(x.reasons),
     ingredients: list(x.ingredients),
     flags: list(x.flags),
+    ...(typeof x.liquid === 'boolean' ? { liquid: x.liquid } : {}),
     per100: {
       kcal: value(p.kcal),
       protein: value(p.protein),

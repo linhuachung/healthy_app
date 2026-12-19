@@ -32,6 +32,14 @@ export function typedProblems(typed: DishForm['typed'], auto?: Nutrition): Parti
   return problems;
 }
 
+/** Calo suy từ protein, carb, fat đang hiện trong form (4, 4, 9 kcal mỗi gram). null khi có ô lỗi hoặc chưa có macro nào. Chỉ chạy khi người dùng bấm. */
+export function kcalFromMacros(typed: DishForm['typed'], auto?: Nutrition): number | null {
+  const problems = typedProblems(typed, auto);
+  if (problems.protein || problems.carbs || problems.fat) return null;
+  const grams = (key: 'protein' | 'carbs' | 'fat') => (typed[key]?.trim() ? parseAmount(typed[key], MAX_TYPED[key]).value : (auto?.[key] ?? 0));
+  return Math.round(grams('protein') * 4 + grams('carbs') * 4 + grams('fat') * 9) || null;
+}
+
 /** Số cho dòng tóm tắt ở Sửa món: ô đang báo lỗi thì hiện số app tính, không lặp lại "-5". */
 export const previewText = (typed: string | undefined, auto: string, problem: TypedProblem | undefined) => (problem ? auto : (typed ?? auto));
 

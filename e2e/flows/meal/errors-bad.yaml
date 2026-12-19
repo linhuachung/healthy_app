@@ -1,4 +1,4 @@
-# Mã sai: máy chủ giả trả lỗi (CODE=bad), app báo lỗi, bấm "Bỏ ảnh này" thì về màn chụp.
+# Máy chủ hỏng khóa: máy chủ giả trả lỗi (CODE=bad), app báo lỗi, bấm "Bỏ ảnh này" thì về màn chụp.
 appId: com.linhuachung.gymfood
 ---
 - runFlow:

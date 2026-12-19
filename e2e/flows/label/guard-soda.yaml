@@ -1,0 +1,15 @@
+# Ảnh nhãn nước ngọt mà AI chấm "Tốt": số liệu trên nhãn kéo xuống "Nên hạn chế", lời khen của AI bị ẩn.
+appId: com.linhuachung.gymfood
+env:
+  CODE: soda
+---
+- runFlow: setup.yaml
+- runFlow: pick-photo.yaml
+- tapOn: "Phân tích"
+- extendedWaitUntil:
+    visible: "Nước ngọt thử"
+    timeout: 15000
+- assertVisible: "App hạ xuống \"Nên hạn chế\".*"
+- assertVisible: ".*Đường: 10,6 g.*"
+- assertNotVisible: ".*Uống thoải mái.*"
+- assertNotVisible: ".*Ít béo.*"

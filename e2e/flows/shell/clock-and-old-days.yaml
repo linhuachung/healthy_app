@@ -16,6 +16,8 @@ appId: com.linhuachung.gymfood
 - scroll
 - assertNotVisible: "Bữa cũ 15 ngày"
 - tapOn: "Cài đặt"
+- scrollUntilVisible:
+    element: "English"
 - tapOn: "English"
 - tapOn: "Diary"
 - scrollUntilVisible:
@@ -24,5 +26,7 @@ appId: com.linhuachung.gymfood
 - assertNotVisible: "07:30, 20 g protein"
 # Về tiếng Việt cho các flow sau.
 - tapOn: "Settings"
+- scrollUntilVisible:
+    element: "Tiếng Việt"
 - tapOn: "Tiếng Việt"
 - assertVisible: "Cài đặt"

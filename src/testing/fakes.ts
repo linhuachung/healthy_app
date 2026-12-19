@@ -1,5 +1,5 @@
 // Bản giả của các cổng, dùng trong test. Không dính React Native.
-import type { AiTransport, AskInput, Credentials, DaySteps, Health, KeyValueStore, SecretName, SecretStore, WeightSample } from '../services/ports.ts';
+import type { AiTransport, AskInput, DaySteps, Health, KeyValueStore, SecretName, SecretStore, WeightSample } from '../services/ports.ts';
 
 export function memoryKv(initial: Record<string, string> = {}) {
   const data = new Map(Object.entries(initial));
@@ -18,16 +18,11 @@ export function memorySecrets(initial: Partial<Record<SecretName, string>> = {})
   };
 }
 
-export const fakeKeys = ({ server = '', code = '', key = '' } = {}): Pick<Credentials, 'getServerUrl' | 'getAccessCode' | 'getApiKey'> => ({
-  getServerUrl: async () => server,
-  getAccessCode: async () => code,
-  getApiKey: async () => key,
-});
-
 /** Trả lần lượt các câu trả lời đã cho và ghi lại yêu cầu. */
 export function fakeTransport(replies: unknown[], maxImages = 4) {
   const asked: AskInput[] = [];
   const transport: AiTransport = {
+    connect: async () => {},
     maxImages: async () => maxImages,
     async askJson(input) {
       asked.push(input);

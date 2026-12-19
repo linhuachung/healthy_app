@@ -1,7 +1,7 @@
 // Cân nặng, số đo, bước chân.
 import { useState, type Dispatch, type SetStateAction } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { firstBadMeasure, hasMeasure, latest, removeEntry,MEASURES, pace, parseMeasureDraft, record, weeklyChange, type BodyEntry, type Measure } from '../../domain/body/body.ts';
+import { badMeasures, hasMeasure, latest, MEASURES, removeEntry, pace, parseMeasureDraft, record, weeklyChange, type BodyEntry, type Measure } from '../../domain/body/body.ts';
 import type { Settings } from '../../domain/settings/settings.ts';
 import { retargetFromWeight } from '../../domain/settings/targets.ts';
 import { useT } from '../../i18n/LangContext';
@@ -30,7 +30,7 @@ export function BodyScreen({
   const t = useT();
   const { health, haptics } = useServices();
   const [draft, setDraft] = useState<Partial<Record<Measure, string>>>({});
-  const [wrong, setWrong] = useState<ReturnType<typeof firstBadMeasure>>(null);
+  const [wrong, setWrong] = useState<ReturnType<typeof badMeasures>>([]);
   const sync = useHealthSync(onChange);
 
   const weight = latest(entries, 'weightKg');
@@ -41,9 +41,9 @@ export function BodyScreen({
 
   function save() {
     const values = parseMeasureDraft(draft);
-    if (!values) return setWrong(firstBadMeasure(draft));
+    if (!values) return setWrong(badMeasures(draft));
     haptics.success();
-    setWrong(null);
+    setWrong([]);
     setDraft({});
     const now = Date.now();
     onChange((all) => record(all, values, now));
@@ -92,7 +92,7 @@ export function BodyScreen({
             <Field key={key} label={t.body.measures[key]} value={draft[key] ?? ''} onChangeText={(v) => setDraft({ ...draft, [key]: v })} keyboardType="decimal-pad" />
           ))}
         </View>
-        {wrong ? <Notice tone="bad">{t.body.wrong(t.body.measures[wrong.key], t.fmt(wrong.min), t.fmt(wrong.max))}</Notice> : null}
+        {wrong.length ? <Notice tone="bad">{wrong.map((w) => t.body.wrong(t.body.measures[w.key], t.fmt(w.min), t.fmt(w.max))).join('\n')}</Notice> : null}
         <Button label={t.body.save} disabled={!filled.length} onPress={save} />
         <Text style={text.sub}>{t.body.tip}</Text>
       </Card>

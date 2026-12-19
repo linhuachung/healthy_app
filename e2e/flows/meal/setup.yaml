@@ -1,4 +1,5 @@
-# Xóa dữ liệu, trỏ app vào mock (e2e/mock-server.mjs) với mã CODE (mặc định: test).
+# Xóa dữ liệu, mở app. Không nhập gì cả: AI phải chạy sẵn. Bản debug tự gọi e2e/mock-server.mjs.
+# CODE khác "test" thì nhập mã thử để máy chủ giả trả lỗi tương ứng.
 appId: com.linhuachung.gymfood
 ---
 - launchApp:
@@ -8,26 +9,9 @@ appId: com.linhuachung.gymfood
 - extendedWaitUntil:
     visible: "Hôm nay"
     timeout: 20000
-- assertVisible: "Chưa có Claude API key nên chưa chụp được."
-- tapOn: "Nhập key"
-- tapOn: "https://…"
-- inputText: "http://10.0.2.2:8787"
-- hideKeyboard
-- tapOn: "Lưu địa chỉ"
-# Sau khi lưu, màn còn đang cuộn xuống chỗ bàn phím vừa che: cuộn lên mới thấy dòng xác nhận.
-- scrollUntilVisible:
-    element: "Đang dùng: http://10.0.2.2:8787"
-    direction: UP
-- scrollUntilVisible:
-    element: "Lưu mã"
-- tapOn:
-    text: "Dán mã truy cập"
-    index: 1
-- inputText: ${CODE || "test"}
-- hideKeyboard
-- tapOn: "Lưu mã"
-- scrollUntilVisible:
-    element: "Mã đã lưu trong vùng bảo mật của máy."
-    direction: UP
+- assertNotVisible: ".*(API key|Nhập key|Mã truy cập).*"
+- runFlow:
+    when:
+      true: ${typeof CODE !== 'undefined' && CODE != 'test'}
+    file: ../shared/test-code.yaml
 - tapOn: "Nhật ký"
-- assertNotVisible: "Chưa có Claude API key nên chưa chụp được."

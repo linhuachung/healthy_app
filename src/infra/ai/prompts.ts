@@ -8,6 +8,12 @@ const VOICE: Record<Lang, string> = {
   en: 'Write every text value in plain, natural English. Keep Vietnamese dish names that English speakers use (pho, banh mi); otherwise name dishes in English, even if earlier names listed here are in Vietnamese. Cooking method must stay one of the listed values.',
 };
 
+/** Ví dụ phải cùng ngôn ngữ với câu trả lời, nếu không Claude hay chép nguyên ví dụ tiếng Việt vào bản tiếng Anh. */
+const EXAMPLES: Record<Lang, { dish: string; vague: string; summary: string; flags: string }> = {
+  vi: { dish: 'Sườn nướng', vague: 'Thịt', summary: 'Nhiều protein, ít đường.', flags: '"Có thêm đường", "Có sữa", "Nhiều natri"' },
+  en: { dish: 'Grilled pork chop', vague: 'Meat', summary: 'High protein, low sugar.', flags: '"Added sugar", "Contains milk", "High sodium"' },
+};
+
 export function dishesPrompt(hints: Hints, refCount: number, lang: Lang = 'vi'): string {
   const lines = [
     'Bạn là chuyên gia nhận diện món ăn, đặc biệt là món Việt Nam.',
@@ -15,7 +21,7 @@ export function dishesPrompt(hints: Hints, refCount: number, lang: Lang = 'vi'):
       ? `Có ${refCount + 1} ảnh. ${refCount} ảnh đầu là ảnh THAM CHIẾU của những bữa người dùng đã tự sửa tên cho đúng. CHỈ phân tích ẢNH CUỐI CÙNG.`
       : 'Phân tích ảnh đính kèm.',
     'Tách từng món và đồ uống nhìn thấy (mâm cơm: mỗi món một mục, cơm tính riêng; một tô phở là một món).',
-    'Với mỗi món: name = tên người ta hay gọi, cụ thể (ví dụ "Sườn nướng", không ghi chung "Thịt"); method = cách nấu chính;',
+    `Với mỗi món: name = tên người ta hay gọi, cụ thể (ví dụ "${EXAMPLES[lang].dish}", không ghi chung "${EXAMPLES[lang].vague}"); method = cách nấu chính;`,
     'grams = khối lượng phần trong ảnh, ước lượng theo cỡ tô, đĩa, đũa, muỗng; kcal, protein, carbs, fat (gam) là cho đúng phần đó, gồm cả dầu mỡ và nước chấm nhìn thấy;',
     'ingredients = nguyên liệu chính, dùng từ đi chợ hay nói; unsure = true nếu bạn không chắc tên món;',
     'Cơm, cháo, canh, bún, phở thì method = "nấu", không chọn "luộc".',
@@ -60,9 +66,10 @@ function rating(goal: Goal, lang: Lang): string[] {
     VOICE[lang],
     `Đánh giá mức độ "clean/healthy" cho người có mục tiêu: ${strings[lang].goal[goal]} và đang tập gym.`,
     'rating: good = dùng thường xuyên được; ok = dùng vừa phải; limit = nên hạn chế.',
-    'summary: app đã in sẵn kết luận theo rating ngay trước summary, nên summary chỉ nêu lý do chính trong khoảng 10 chữ (ví dụ "Nhiều protein, ít đường."), không lặp lại kết luận.',
+    `summary: app đã in sẵn kết luận theo rating ngay trước summary, nên summary chỉ nêu lý do chính trong khoảng 10 chữ (ví dụ "${EXAMPLES[lang].summary}"), không lặp lại kết luận.`,
     'reasons: 2 đến 4 ý, mỗi ý khoảng 12 chữ trở xuống, có số trên nhãn thì nêu số, không lặp lại summary.',
-    'ingredients: thành phần dịch ra theo thứ tự trên nhãn. flags: mỗi mục 1 đến 4 chữ (ví dụ "Có thêm đường", "Có sữa", "Nhiều natri"), gồm đường thêm vào, phụ gia, chất béo cần chú ý, chất gây dị ứng ghi trên nhãn.',
+    `ingredients: thành phần dịch ra theo thứ tự trên nhãn. flags: mỗi mục 1 đến 4 chữ (ví dụ ${EXAMPLES[lang].flags}), gồm đường thêm vào, phụ gia, chất béo cần chú ý, chất gây dị ứng ghi trên nhãn.`,
+    'liquid = true nếu là đồ uống dạng lỏng uống ngay được; đồ ăn, bột pha, nước sốt, dầu ăn thì false.',
   ];
 }
 

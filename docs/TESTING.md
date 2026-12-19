@@ -24,7 +24,7 @@ Công cụ ở `D:/dev` (xem [CONTEXT.md](CONTEXT.md) mục 5). Đặt `JAVA_HOM
    Build xong thì **chuyển file bundle nhúng ra khỏi `assets/`** để nó không lọt vào commit.
 2. **Mở emulator**, mỗi lần một cái, với `-read-only -no-snapshot -no-window -memory 2560`. Mở nhiều cái cùng lúc thì một số cái kẹt ở ~122 MB. Thực tế chỉ ổn định với hai máy cùng AVD (cổng 5554 và 5560).
 3. Cài APK: `adb -s emulator-5554 install -r app-debug.apk`, rồi `adb shell pm clear com.linhuachung.gymfood` để về trạng thái sạch.
-4. **Máy chủ AI giả**: `node e2e/mock-server.mjs` (cổng 8787, mã truy cập `test`). Mã `bad` → 401, `limit` → 429, `slow` → 8 giây, `empty` → không có món. Emulator gọi qua `http://10.0.2.2:8787` (chỉ bản debug cho phép http).
+4. **Máy chủ AI giả**: `node e2e/mock-server.mjs` (cổng 8787). Bản debug tự gọi `http://10.0.2.2:8787`, không nhập gì. Giả lỗi bằng `e2e/flows/shared/test-code.yaml` với CODE `bad` (máy chủ hỏng khóa), `limit`, `daily` (hết lượt ngày), `slow` (8 giây), `empty` (không có món), `soda` (nhãn nước ngọt mà AI chấm "Tốt").
 
 ## Chạy flow
 

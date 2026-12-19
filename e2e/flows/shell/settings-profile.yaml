@@ -4,6 +4,10 @@ appId: com.linhuachung.gymfood
 - runFlow: setup.yaml
 - tapOn: "Cài đặt"
 - assertVisible: "2.200 kcal"
+# Chưa đặt mục tiêu thì form mục tiêu đứng trên thẻ ngôn ngữ.
+- scrollUntilVisible:
+    element: "Sáng"
+- assertVisible: "Ngôn ngữ / Language"
 - tapOn: "English"
 - assertVisible: "Settings"
 - tapOn: "Light"
@@ -11,7 +15,9 @@ appId: com.linhuachung.gymfood
 - assertVisible: "Cài đặt"
 - tapOn: "Tối"
 - scrollUntilVisible:
-    element: "Tính mục tiêu"
+    element: "Nam"
+    direction: UP
+- tapOn: "Nam"
 - tapOn:
     text: "Tuổi"
     index: 1
@@ -25,7 +31,14 @@ appId: com.linhuachung.gymfood
     index: 1
 - inputText: "70"
 - hideKeyboard
+- scrollUntilVisible:
+    element: "Tập 3–5 buổi/tuần"
+- tapOn: "Tập 3–5 buổi/tuần"
+- scrollUntilVisible:
+    element: "Tính mục tiêu"
 - tapOn: "Tính mục tiêu"
+- scrollUntilVisible:
+    element: "Lean body: mỗi ngày bạn tiêu hao khoảng 2\\.510 kcal, bớt 200 .*"
 - assertVisible: "2310"
 - assertVisible: "140"
 # Bấm Giảm mỡ: tính lại ngay (tdee * 0,8 hoặc trừ 500).

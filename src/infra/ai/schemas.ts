@@ -38,5 +38,6 @@ export const LABEL_SCHEMA = object({
   reasons: arr(s),
   ingredients: arr(s),
   flags: arr(s),
+  liquid: b,
   per100: object({ kcal: n, protein: n, carbs: n, sugar: n, fat: n, satFat: n, sodiumMg: n }),
 });

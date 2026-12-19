@@ -1,8 +1,8 @@
 // Kiểm tra ô số người dùng gõ: báo lỗi rõ thay vì bỏ qua im lặng (E1, E2, E6, E8, cân nặng).
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { firstBadMeasure } from '../src/domain/body/body.ts';
-import { previewText, typedProblems } from '../src/domain/meals/dishEdit.ts';
+import { badMeasures } from '../src/domain/body/body.ts';
+import { kcalFromMacros, previewText, typedProblems } from '../src/domain/meals/dishEdit.ts';
 import { parseGrams } from '../src/domain/shared/numbers.ts';
 import { checkSet, finishSession, sanitizeActive, toggleSet, typeIntoSet } from '../src/domain/training/session.ts';
 import { createAppRepository } from '../src/infra/storage/repository.ts';
@@ -95,9 +95,10 @@ test('E6: kho lưu không giữ ô rác của buổi đang tập, kể cả khi 
 });
 
 test('cân nặng sai: chỉ ra ô và khoảng hợp lệ', () => {
-  assert.deepEqual(firstBadMeasure({ weightKg: '700' }), { key: 'weightKg', min: 25, max: 350 });
-  assert.equal(firstBadMeasure({ weightKg: '72,5', waistCm: '' }), null);
-  assert.equal(firstBadMeasure({ waistCm: 'abc' }).key, 'waistCm');
+  assert.deepEqual(badMeasures({ weightKg: '700' }), [{ key: 'weightKg', min: 25, max: 350 }]);
+  assert.deepEqual(badMeasures({ weightKg: '72,5', waistCm: '' }), []);
+  assert.deepEqual(badMeasures({ weightKg: '-70', waistCm: 'abc', armCm: '30' }).map((b) => b.key), ['weightKg', 'waistCm']);
+  assert.deepEqual(badMeasures({ weightKg: '80abc' }).map((b) => b.key), ['weightKg']);
   for (const lang of ['vi', 'en']) {
     const msg = strings[lang].body.wrong('X', '25', '350');
     assert.ok(msg.includes('25') && msg.includes('350'));
@@ -108,4 +109,12 @@ test('E1: dòng tóm tắt ở Sửa món không lặp lại số đang báo l�
   assert.equal(previewText('-5', '57', 'invalid'), '57');
   assert.equal(previewText('60', '57', undefined), '60');
   assert.equal(previewText(undefined, '57', undefined), '57');
+});
+
+test('nút "Tính calo từ macro": 4 kcal mỗi gram protein và carb, 9 kcal mỗi gram fat', () => {
+  assert.equal(kcalFromMacros({}, AUTO), 253);
+  assert.equal(kcalFromMacros({ protein: '30', carbs: '10', fat: '' }, undefined), 160);
+  assert.equal(kcalFromMacros({ fat: '10', kcal: 'abc' }, AUTO), 338, 'ô calo đang sai vẫn bấm được để thay');
+  assert.equal(kcalFromMacros({ protein: '-5' }, AUTO), null);
+  assert.equal(kcalFromMacros({}, undefined), null);
 });

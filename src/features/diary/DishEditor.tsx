@@ -2,7 +2,7 @@ import { useRef, useState, type ComponentRef } from 'react';
 import { KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COOKING_METHODS } from '../../domain/meals/cooking.ts';
-import { buildEditedDish, hasEdits, MAX_TYPED, NUMBERS, previewText, typedProblems } from '../../domain/meals/dishEdit.ts';
+import { buildEditedDish, hasEdits, kcalFromMacros, MAX_TYPED, NUMBERS, previewText, typedProblems } from '../../domain/meals/dishEdit.ts';
 import { scaleDish } from '../../domain/meals/nutrition.ts';
 import type { Dish, Nutrition } from '../../domain/meals/types.ts';
 import { MAX_GRAMS, parseGrams } from '../../domain/shared/numbers.ts';
@@ -49,9 +49,10 @@ export function DishEditor({
     haptics.select();
     setGrams(String(Math.min(MAX_GRAMS, Math.max(5, Math.round(g)))));
   };
-  const gramsError = parsed.error === 'tooBig' ? t.editor.gramsTooBig(t.fmt(MAX_GRAMS)) : parsed.error === 'invalid' ? t.editor.gramsInvalid : '';
+  const gramsError = parsed.error === 'tooBig' ? t.editor.gramsTooBig(t.fmt(MAX_GRAMS)) : parsed.error ? t.editor.gramsInvalid : '';
 
   const problems = typedProblems(typed, scaled);
+  const macroKcal = kcalFromMacros(typed, scaled);
   /** Dòng tóm tắt không lặp lại số đang báo lỗi (vd. "-5 g carb"): ô lỗi giữ số app tính. */
   const preview = (key: keyof Nutrition) => previewText(typed[key], scaled ? t.fmt(scaled[key]) : '', problems[key]);
   const problemText = (key: keyof Nutrition) => {
@@ -138,11 +139,14 @@ export function DishEditor({
             <Text style={[text.bold, { textDecorationLine: 'underline' }]}>{t.editor.manual}</Text>
           </Pressable>
           {manual ? (
+            <>
             <View style={styles.row}>
               {NUMBERS.map((key) => (
                 <Field key={key} label={key === 'kcal' ? t.editor.kcalField : t.grams(t[key])} value={shown(key)} onChangeText={(v) => setTyped((t) => ({ ...t, [key]: v }))} keyboardType="decimal-pad" placeholder={t.editor.auto} />
               ))}
             </View>
+            <Button label={t.editor.kcalFromMacros} kind="ghost" disabled={macroKcal === null} onPress={() => macroKcal !== null && setTyped((now) => ({ ...now, kcal: t.fmt(macroKcal) }))} />
+            </>
           ) : null}
           {dish?.ingredients.length ? <Text style={text.sub}>{t.editor.ingredients(dish.ingredients.join(', '))}</Text> : null}
           <Text style={text.sub}>{t.editor.hint}</Text>

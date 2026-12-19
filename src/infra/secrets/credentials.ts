@@ -1,20 +1,28 @@
+// Địa chỉ máy chủ và mã của máy này. Người dùng không thấy và không phải nhập.
 import type { Credentials, SecretStore } from '../../services/ports.ts';
 
-export function createCredentials(store: SecretStore, builtInServer: string): Credentials {
-  const getServerUrl = async () => builtInServer || (await store.get('server_url'));
-  const getAccessCode = () => store.get('access_code');
-  const getApiKey = () => store.get('api_key');
+/** `canOverride`: bản debug được đổi sang máy chủ khác để thử. */
+export function createCredentials(store: SecretStore, builtInServer: string, canOverride = false): Credentials {
+  let token = '';
   return {
-    builtInServer,
-    getApiKey,
-    setApiKey: (value) => store.set('api_key', value),
-    getAccessCode,
-    setAccessCode: (value) => store.set('access_code', value),
-    getServerUrl,
+    async getServerUrl() {
+      return (canOverride && (await store.get('server_url'))) || builtInServer;
+    },
     setServerUrl: (value) => store.set('server_url', value.replace(/\/+$/, '')),
-    async isConnected() {
-      if (await getServerUrl()) return Boolean(await getAccessCode());
-      return Boolean(await getApiKey());
+    async getToken() {
+      token ||= await store.get('device_token');
+      return token;
+    },
+    async setToken(value) {
+      token = value;
+      try {
+        await store.set('device_token', value);
+        // Bản cũ bắt nhập khóa và mã truy cập; nay không dùng nữa thì không để lại trên máy.
+        await store.set('api_key', '');
+        await store.set('access_code', '');
+      } catch {
+        // Không ghi được vùng bảo mật thì vẫn dùng mã trong phiên này, lần sau xin lại.
+      }
     },
   };
 }

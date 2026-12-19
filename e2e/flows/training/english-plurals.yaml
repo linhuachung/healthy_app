@@ -3,6 +3,8 @@ appId: com.linhuachung.gymfood
 ---
 - runFlow: setup.yaml
 - tapOn: "Cài đặt"
+- scrollUntilVisible:
+    element: "English"
 - tapOn: "English"
 - tapOn: "Workout"
 - tapOn: "Start workout"
@@ -15,6 +17,7 @@ appId: com.linhuachung.gymfood
 - scrollUntilVisible:
     element: "Finish workout"
 - tapOn: "Finish workout"
+- tapOn: "Only 1 of 18 sets done.*"
 - assertVisible: "Workout saved, 1 set"
 - scrollUntilVisible:
     element: ".*320 kg total.*"

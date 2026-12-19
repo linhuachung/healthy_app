@@ -19,6 +19,7 @@ appId: com.linhuachung.gymfood
 - scrollUntilVisible:
     element: "Xong buổi"
 - tapOn: "Xong buổi"
+- tapOn: "Mới xong 1/18 set.*"
 - assertVisible: "Đã lưu buổi tập, 1 set"
 - scrollUntilVisible:
     element: ".*320 kg tổng.*"

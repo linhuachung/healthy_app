@@ -1,7 +1,6 @@
 # Gram đã ăn "0": báo "Số gram không đọc được", nút "Thêm vào nhật ký" tắt.
 appId: com.linhuachung.gymfood
 env:
-  SERVER: http://10.0.2.2:8787
   CODE: test
 ---
 - runFlow: setup.yaml

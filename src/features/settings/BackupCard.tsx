@@ -1,6 +1,6 @@
 // Sao lưu ra file và khôi phục từ file.
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { Platform, Text, View } from 'react-native';
 import { backupFileName, buildBackup, parseBackup, type AppData } from '../../domain/backup/backup.ts';
 import { DEFAULT_SETTINGS } from '../../domain/settings/settings.ts';
 import { errorText } from '../../i18n/index.ts';
@@ -37,7 +37,7 @@ export function BackupCard({ data, restored, onRestore }: { data: AppData; resto
   return (
     <Card>
       <Text style={text.name}>{t.backup.title}</Text>
-      <Text style={text.sub}>{t.backup.help}</Text>
+      <Text style={text.sub}>{Platform.OS === 'ios' ? t.backup.helpIos : t.backup.helpAndroid}</Text>
       {found ? (
         <View style={{ gap: 8 }}>
           <Notice>{t.backup.confirm(found.meals.length, found.training.sessions.length, found.body.length)}</Notice>

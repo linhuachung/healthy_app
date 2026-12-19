@@ -1,5 +1,5 @@
 // Khung app: ghép dữ liệu, điều hướng và các feature. Không chứa nghiệp vụ.
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, StatusBar, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { renameSuggestions } from '../domain/meals/learning.ts';
@@ -9,6 +9,7 @@ import { BodyScreen } from '../features/body';
 import { CaptureScreen, useCaptureJob } from '../features/capture';
 import { MealScreen, TodayScreen, useMealEditing } from '../features/diary';
 import { LabelScreen } from '../features/label';
+import { latest as latestMeasure } from '../domain/body/body.ts';
 import { BackupCard, SettingsScreen } from '../features/settings';
 import { TrainScreen } from '../features/training';
 import { LangContext } from '../i18n/LangContext';
@@ -16,24 +17,25 @@ import { useServices } from '../services/ServicesContext';
 import { Button, Notice } from '../ui/components';
 import { useNow } from '../ui/hooks/useNow';
 import { ThemeContext } from '../ui/theme';
+import { DiaryNotices } from './DiaryNotices';
 import { Notices } from './Notices';
 import { TabBar } from './TabBar';
 import { useAndroidBack } from './useAndroidBack';
 import { Toast, useToastTimeout, type ToastData } from './Toast';
 import { useAppData } from './useAppData';
 import { useAppearance } from './useAppearance';
-import { useConnectionStatus } from './useConnectionStatus';
 import { useNavigation } from './useNavigation';
 
 export function Shell() {
-  const { haptics } = useServices();
+  const { ai, haptics } = useServices();
+  // Kết nối AI ngay khi mở app, người dùng không phải nhập gì.
+  useEffect(() => void ai.connect(), [ai]);
   const app = useAppData();
   const nav = useNavigation();
   const { meals, settings, training, body } = app.data;
   const { theme, lang, t } = useAppearance(settings);
   const { c, scheme } = theme;
   const { tab, openId, bodyOpen } = nav;
-  const hasKey = useConnectionStatus(tab);
   const [toast, setToast] = useState<ToastData | null>(null);
   useToastTimeout(toast, () => setToast(null));
   const trainBack = useRef<(() => void) | null>(null);
@@ -56,8 +58,6 @@ export function Shell() {
 
   const capture = useCaptureJob({
     getContext: getLatest,
-    hasKey,
-    onNoKey: () => nav.go('settings'),
     onMeal: addMeal,
     onRecognized: (meal) => {
       // Đang chờ ở màn chụp thì mở kết quả; đang làm việc khác thì chỉ báo, không giật màn hình.
@@ -80,7 +80,12 @@ export function Shell() {
   useNow(60_000, { refreshOnForeground: true });
   const open = meals.find((m) => m.id === openId);
   const eaten = dayTotals(meals, Date.now());
-  const notices = !hasKey || job ? <Notices hasKey={hasKey} job={job?.status} onSettings={() => nav.go('settings')} onJob={() => nav.go('capture')} /> : null;
+  const notices = (
+    <>
+      {job ? <Notices job={job.status} onJob={() => nav.go('capture')} /> : null}
+      <DiaryNotices settings={settings} workoutOpen={Boolean(training.active)} onGoal={() => nav.go('settings')} onWorkout={() => nav.go('train')} />
+    </>
+  );
   const page = (shown: boolean) => [styles.page, (Boolean(open) || !shown) && styles.hidden];
 
   return (
@@ -152,6 +157,7 @@ export function Shell() {
                 <SettingsScreen
                   key={`${app.restores}-${app.retargets}`}
                   settings={settings}
+                  weightHint={latestMeasure(body, 'weightKg')}
                   onChange={app.changeSettings}
                   extra={
                     <BackupCard

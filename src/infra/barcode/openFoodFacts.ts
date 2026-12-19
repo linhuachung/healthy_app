@@ -9,7 +9,7 @@ export function createOpenFoodFacts({ fetch, timeoutMs = 20_000 }: { fetch: type
       const timer = setTimeout(() => controller.abort(), timeoutMs);
       let response: Response;
       try {
-        const fields = 'product_name,brands,ingredients_text,allergens_tags,nutriments';
+        const fields = 'product_name,brands,ingredients_text,allergens_tags,categories_tags,nutriments';
         response = await fetch(`https://world.openfoodfacts.org/api/v2/product/${cleanCode(code)}.json?fields=${fields}`, {
           signal: controller.signal,
           headers: { 'User-Agent': 'GymFood/1.0 (personal use)' },

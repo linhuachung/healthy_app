@@ -29,11 +29,13 @@ Code: `src/infra/secrets/`.
 
 | Tên | Nội dung |
 | --- | --- |
-| `api_key` | Claude API key |
-| `access_code` | Mã truy cập máy chủ trung gian |
-| `server_url` | Địa chỉ máy chủ (đã bỏ `/` cuối) |
+| `device_token` | Mã ẩn danh máy chủ cấp cho máy này (`<uuid>.<chữ ký>`). Mất thì app tự xin mã mới |
+| `server_url` | Chỉ bản debug: địa chỉ máy chủ khác (đã bỏ `/` cuối) |
+| `api_key`, `access_code` | Của bản cũ. App xóa khi nhận được `device_token` |
 
-`service = gymfood.<tên>`, `username = <tên>`, `accessible = WHEN_UNLOCKED_THIS_DEVICE_ONLY`. Lưu chuỗi rỗng là xóa. `SERVER_URL` trong `src/config.ts` khác rỗng thì thắng `server_url`.
+`service = gymfood.<tên>`, `username = <tên>`, `accessible = WHEN_UNLOCKED_THIS_DEVICE_ONLY`. Lưu chuỗi rỗng là xóa. Bản phát hành luôn dùng `SERVER_URL` trong `src/config.ts`.
+
+Máy chủ (Durable Object `Quota`) chỉ lưu số lượt theo ngày: khóa `device:<mã>`, `ip:<địa chỉ đã băm>`, `total`. Không lưu ảnh, tên món hay địa chỉ mạng thật.
 
 ## 3. File sao lưu
 

@@ -26,20 +26,13 @@ test('Keychain: tên service, chỉ mở khi máy đã mở khóa, giá trị r�
   ]);
 });
 
-test('đã kết nối khi có máy chủ kèm mã, hoặc có API key', async () => {
-  const c = createCredentials(memorySecrets(), '');
-  assert.equal(await c.isConnected(), false);
-  await c.setApiKey('k');
-  assert.equal(await c.isConnected(), true);
-  await c.setServerUrl('https://p.test///');
-  assert.deepEqual([await c.getServerUrl(), await c.isConnected()], ['https://p.test', false]);
-  await c.setAccessCode('code');
-  assert.equal(await c.isConnected(), true);
-});
-
-test('địa chỉ gắn sẵn lúc build được ưu tiên', async () => {
-  const c = createCredentials(memorySecrets({ server_url: 'https://user.test' }), 'https://built.test');
-  assert.deepEqual([await c.getServerUrl(), c.builtInServer], ['https://built.test', 'https://built.test']);
+test('bản phát hành chỉ dùng máy chủ gắn sẵn, bản debug đổi được', async () => {
+  const release = createCredentials(memorySecrets({ server_url: 'https://user.test' }), 'https://built.test');
+  assert.equal(await release.getServerUrl(), 'https://built.test');
+  const debug = createCredentials(memorySecrets(), 'https://built.test', true);
+  assert.equal(await debug.getServerUrl(), 'https://built.test');
+  await debug.setServerUrl('https://p.test///');
+  assert.equal(await debug.getServerUrl(), 'https://p.test');
 });
 
 const settings = { goal: 'lean', kcalTarget: 2200, proteinTarget: 130, model: 'claude-opus-5-5', lang: 'vi' };
@@ -89,7 +82,7 @@ test('Open Food Facts: mã đã lọc chữ số, chỉ xin trường cần, tê
     },
   });
   assert.equal((await products.lookup('893-4563 138165')).name, 'A');
-  assert.equal(sent[0].url, 'https://world.openfoodfacts.org/api/v2/product/8934563138165.json?fields=product_name,brands,ingredients_text,allergens_tags,nutriments');
+  assert.equal(sent[0].url, 'https://world.openfoodfacts.org/api/v2/product/8934563138165.json?fields=product_name,brands,ingredients_text,allergens_tags,categories_tags,nutriments');
   assert.equal(sent[0].headers['User-Agent'], 'GymFood/1.0 (personal use)');
 });
 

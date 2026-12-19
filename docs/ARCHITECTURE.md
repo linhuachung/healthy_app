@@ -29,7 +29,7 @@ Ba vòng, phụ thuộc chỉ đi **vào trong**:
 | `src/infra/` | `ai`, `storage`, `secrets`, `camera`, `barcode`, `health`, `files`, `feedback` |
 | `src/ui/` | `theme`, `icons`, `art`, `components/`, `Segments`, `format`, `hooks/useNow` |
 | `src/features/` | `diary`, `capture`, `label`, `training`, `body`, `settings` |
-| `src/app/` | `App`, `Shell`, `createServices`, `TabBar`, `Toast`, `Notices`, `useAppData`, `useNavigation`, `useAppearance`, `useConnectionStatus` |
+| `src/app/` | `App`, `Shell`, `createServices`, `TabBar`, `Toast`, `Notices`, `useAppData`, `useNavigation`, `useAppearance` |
 | `src/testing/` | Bản giả của các cổng cho test |
 | `src/config.ts` | `SERVER_URL` điền lúc build |
 
@@ -58,7 +58,7 @@ Thêm ba luật:
 
 ## 4. SOLID được áp dụng thế nào
 
-- **Một trách nhiệm**: mỗi file một việc. Ví dụ việc gọi Claude tách thành `contract` (hằng số chung), `claudeTransport` (HTTP và mã lỗi), `prompts`, `schemas`, `nutritionAi` (ghép lại).
+- **Một trách nhiệm**: mỗi file một việc. Ví dụ việc gọi Claude tách thành `contract` (hằng số chung), `claudeTransport` (xin mã, HTTP, mã lỗi), `nutritionAi` (đổi yêu cầu của app thành việc và đọc kết quả); còn `tasks`, `prompts`, `schemas` là phần máy chủ dùng để kiểm tra việc và dựng câu dặn.
 - **Mở để mở rộng**: đổi nhà cung cấp hay kho lưu là viết adapter mới và đổi một dòng ở `createServices.ts`.
 - **Thay thế được**: bản giả trong `src/testing` dùng đúng kiểu cổng như bản thật.
 - **Giao diện nhỏ**: `AiTransport`, `NutritionAi`, `PhotoSource`, `ProductLookup`, `Health`, `FileExchange`, `Haptics`, `WorkoutDevice`, `AppRepository`, `Credentials`, `SecretStore`, `KeyValueStore` — ai cần gì lấy nấy.
@@ -75,7 +75,7 @@ CaptureScreen ─ onPick ─► useCaptureJob
   photos.take(nguồn)                        (infra/camera: xin quyền, thu nhỏ 1568px + ảnh nhỏ 560px)
   ai.analyzeMeal(ảnh, bữa cũ, cài đặt)      (infra/ai/nutritionAi)
       buildHints → tối đa 3 ảnh tham chiếu  (domain/meals/learning)
-      transport.askJson → Claude hoặc máy chủ
+      transport.askJson → máy chủ (server/) → Claude
       parseDishes                           (domain/meals/parse)
   createMeal → onMeal → useAppData.setMeals → tự lưu
   Shell: đang ở màn chụp thì mở kết quả, không thì hiện toast

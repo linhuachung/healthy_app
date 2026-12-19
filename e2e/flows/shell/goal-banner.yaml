@@ -1,0 +1,38 @@
+# Nhật ký nhắc khi mục tiêu còn là số mẫu; bấm thì tới Cài đặt, tính xong thì hết nhắc. Chưa chọn giới tính và mức vận động thì chưa tính được.
+appId: com.linhuachung.gymfood
+---
+- runFlow: setup.yaml
+- assertVisible: "Bạn chưa đặt mục tiêu.*"
+- tapOn: "Đặt mục tiêu"
+- scrollUntilVisible:
+    element: "Còn thiếu: giới tính, tuổi, chiều cao, cân nặng, mức vận động\\."
+- tapOn:
+    text: "Tuổi"
+    index: 1
+- inputText: "30"
+- tapOn:
+    text: "Chiều cao \\(cm\\)"
+    index: 1
+- inputText: "170"
+- tapOn:
+    text: "Cân nặng \\(kg\\)"
+    index: 1
+- inputText: "70"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Còn thiếu: giới tính, mức vận động\\."
+- scrollUntilVisible:
+    element: "Nam"
+    direction: UP
+- tapOn: "Nam"
+- scrollUntilVisible:
+    element: "Tập 3–5 buổi/tuần"
+- tapOn: "Tập 3–5 buổi/tuần"
+- scrollUntilVisible:
+    element: "Tính mục tiêu"
+- assertNotVisible: "Còn thiếu.*"
+- tapOn: "Tính mục tiêu"
+- assertVisible: "2\\.310 kcal"
+- tapOn: "Nhật ký"
+- assertVisible: "Hôm nay"
+- assertNotVisible: "Bạn chưa đặt mục tiêu.*"

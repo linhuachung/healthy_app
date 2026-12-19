@@ -1,0 +1,16 @@
+# Nhập mã thử ở thẻ chỉ có trong bản debug, để e2e/mock-server.mjs giả lỗi. Cần biến CODE.
+appId: com.linhuachung.gymfood
+---
+- tapOn: "Cài đặt"
+- scrollUntilVisible:
+    element: "Lưu mã"
+- tapOn:
+    text: "Mã thử"
+    index: 1
+- inputText: ${CODE}
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Lưu mã"
+- tapOn: "Lưu mã"
+- scrollUntilVisible:
+    element: "Đã lưu mã thử."

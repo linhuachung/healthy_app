@@ -50,3 +50,13 @@ appId: com.linhuachung.gymfood
 - assertVisible: "Sửa Sườn áp chảo"
 - assertVisible: "400"
 - assertNotVisible: "700"
+# Nút tính calo từ macro chỉ chạy khi bấm: mock trả 20 protein, 40 carb, 15 fat -> 375.
+- tapOn: "Sửa Sườn áp chảo"
+- scrollUntilVisible:
+    element: "Tự nhập số"
+- tapOn: "Tự nhập số"
+- scrollUntilVisible:
+    element: "Tính calo từ macro"
+- tapOn: "Tính calo từ macro"
+- tapOn: "Lưu"
+- assertVisible: "675"

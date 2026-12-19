@@ -4,7 +4,8 @@ import type { BodyEntry } from '../domain/body/body.ts';
 import type { Product } from '../domain/label/product.ts';
 import type { LabelResult } from '../domain/label/types.ts';
 import type { Dish, Estimate, Meal } from '../domain/meals/types.ts';
-import type { Settings } from '../domain/settings/settings.ts';
+import type { LangChoice, Settings } from '../domain/settings/settings.ts';
+import type { Goal } from '../domain/shared/goal.ts';
 import type { Training } from '../domain/training/types.ts';
 
 export interface KeyValueStore {
@@ -24,7 +25,8 @@ export interface AppRepository {
   saveBody(body: BodyEntry[]): Promise<boolean>;
 }
 
-export type SecretName = 'api_key' | 'access_code' | 'server_url';
+/** `api_key` và `access_code` chỉ còn để xóa dữ liệu của bản cũ. */
+export type SecretName = 'device_token' | 'server_url' | 'api_key' | 'access_code';
 
 export interface SecretStore {
   /** Chưa có thì trả chuỗi rỗng. */
@@ -34,27 +36,33 @@ export interface SecretStore {
 }
 
 export interface Credentials {
-  /** Địa chỉ máy chủ gắn sẵn lúc build; rỗng nếu không có. */
-  builtInServer: string;
-  getApiKey(): Promise<string>;
-  setApiKey(value: string): Promise<void>;
-  getAccessCode(): Promise<string>;
-  setAccessCode(value: string): Promise<void>;
+  /** Rỗng nếu bản build chưa điền SERVER_URL. */
   getServerUrl(): Promise<string>;
+  /** Chỉ có tác dụng ở bản debug. */
   setServerUrl(value: string): Promise<void>;
-  /** Đủ để gọi Claude chưa: có máy chủ kèm mã truy cập, hoặc có API key. */
-  isConnected(): Promise<boolean>;
+  /** Mã máy chủ cấp cho máy này; rỗng nếu chưa xin. */
+  getToken(): Promise<string>;
+  setToken(value: string): Promise<void>;
 }
 
+/** Việc nhờ AI làm. Máy chủ tự dựng câu dặn từ đây (src/infra/ai/tasks.ts). */
+export type AiTask =
+  /** `refs`: tên món trong từng ảnh tham chiếu; các ảnh đó đứng trước ảnh cần phân tích. */
+  | { kind: 'meal'; lang: LangChoice; refs: string[][]; corrections: { from: string; to: string }[]; frequent: string[] }
+  | { kind: 'estimate'; lang: LangChoice; name: string; method: string; grams: number }
+  | { kind: 'label'; lang: LangChoice; goal: Goal }
+  | { kind: 'barcode'; lang: LangChoice; goal: Goal; product: Product };
+
 export interface AskInput {
-  prompt: string;
+  task: AiTask;
   /** Ảnh JPEG dạng base64 (không kèm tiền tố data:). */
   images: string[];
-  schema: object;
   model: string;
 }
 
 export interface AiTransport {
+  /** Xin sẵn mã cho máy lúc mở app. Không bao giờ ném lỗi: chưa được thì lần gọi đầu tự xin lại. */
+  connect(): Promise<void>;
   maxImages(): Promise<number>;
   askJson(input: AskInput): Promise<unknown>;
 }
@@ -67,6 +75,7 @@ export interface Photo {
 }
 
 export interface NutritionAi {
+  connect(): Promise<void>;
   analyzeMeal(photo: Photo, meals: Meal[], settings: Settings): Promise<Dish[]>;
   estimateDish(name: string, method: string, grams: number, settings: Settings): Promise<Estimate>;
   /** `skipped`: số ảnh bị bỏ vì vượt giới hạn gửi một lần. */
@@ -122,6 +131,8 @@ export interface Haptics {
 }
 
 export interface WorkoutDevice {
+  /** Gọi lúc bắt đầu buổi: xin quyền thông báo một lần, để lần nghỉ đầu không bị mất thông báo. */
+  prepare(): Promise<void>;
   /** Đặt (hoặc hủy, khi `until` trống) thông báo hết giờ nghỉ. */
   scheduleRest(until: number | undefined, title: string): Promise<void>;
   keepAwake(on: boolean): void;

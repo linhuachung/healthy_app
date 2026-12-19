@@ -1,7 +1,6 @@
 # Gõ mã vạch, tra Open Food Facts thật (cần mạng), AI giả chấm điểm.
 appId: com.linhuachung.gymfood
 env:
-  SERVER: http://10.0.2.2:8787
   CODE: test
 ---
 - runFlow: setup.yaml
@@ -17,6 +16,13 @@ env:
 - inputText: "5449000000996"
 - tapOn: "Tra"
 - extendedWaitUntil:
-    visible: "Số liệu lấy từ Open Food Facts.*"
+    visible: "Nên hạn chế\\..*"
     timeout: 30000
-- assertVisible: "Trong 100 g / 100 ml"
+# Nước ngọt thật, AI giả chấm "Tốt": số liệu phải kéo xuống.
+- assertVisible: "App hạ xuống.*"
+- assertNotVisible: "Dùng thường xuyên được.*"
+- assertVisible: "Open Food Facts không ghi chất gây dị ứng.*|Chất gây dị ứng theo Open Food Facts.*"
+- scrollUntilVisible:
+    element: "Trong 100 g / 100 ml"
+- scrollUntilVisible:
+    element: "Số liệu lấy từ Open Food Facts.*"

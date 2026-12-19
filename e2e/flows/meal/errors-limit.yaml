@@ -1,4 +1,4 @@
-# Quá hạn mức: máy chủ giả trả lỗi (CODE=limit), app báo lỗi, bấm "Bỏ ảnh này" thì về màn chụp.
+# Gửi dồn dập: máy chủ giả trả lỗi (CODE=limit), app báo lỗi, bấm "Bỏ ảnh này" thì về màn chụp.
 appId: com.linhuachung.gymfood
 ---
 - runFlow:

@@ -64,7 +64,7 @@ export function ExerciseCard({
           <Text style={text.body}>{t.exercises[e.id]?.[1]}</Text>
           <View>
             {last ? <Text style={text.sub}>{t.train.lastTime(describeSets(t, e.id, last.sets))}</Text> : null}
-            <Text style={[text.sub, { color: advice === 'up' ? c.good : c.muted }]}>{t.train.advice[advice]}</Text>
+            <Text style={[text.sub, { color: advice === 'up' ? c.good : c.muted }]}>{t.train.adviceFor[info.kind]?.[advice] ?? t.train.advice[advice]}</Text>
           </View>
 
           <View style={styles.setRow}>

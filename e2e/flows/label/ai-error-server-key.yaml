@@ -1,0 +1,12 @@
+# Máy chủ hỏng khóa (mã "bad" của e2e/mock-server.mjs): app nói dễ hiểu, không nhắc tới API key. Chữ tiếng Việt để trong file: truyền qua -e trên Windows bị sai mã hóa.
+appId: com.linhuachung.gymfood
+env:
+  CODE: bad
+---
+- runFlow: setup.yaml
+- runFlow: pick-photo.yaml
+- tapOn: "Phân tích"
+- extendedWaitUntil:
+    visible: "Phần nhận diện đang tạm ngưng.*"
+    timeout: 15000
+- assertVisible: "Phân tích"

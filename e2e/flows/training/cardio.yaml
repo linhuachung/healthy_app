@@ -12,3 +12,15 @@ appId: com.linhuachung.gymfood
 - assertVisible: "60/90 phút"
 - tapOn: "Bỏ lần vừa ghi"
 - assertVisible: "30/90 phút"
+# Số phút tự gõ: quá 600 thì báo và không ghi.
+- tapOn: "Số phút khác"
+- tapOn:
+    text: "Số phút"
+    index: 1
+- inputText: "900"
+- assertVisible: "Gõ số phút từ 1 đến 600\\."
+- eraseText: 5
+- inputText: "25"
+- hideKeyboard
+- tapOn: "Ghi"
+- assertVisible: "55/90 phút"

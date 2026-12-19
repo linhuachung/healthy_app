@@ -1,7 +1,6 @@
 # Tối đa 3 ảnh, "Làm lại" xóa hết.
 appId: com.linhuachung.gymfood
 env:
-  SERVER: http://10.0.2.2:8787
   CODE: test
 ---
 - runFlow: setup.yaml

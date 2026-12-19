@@ -1,6 +1,6 @@
 // Composition root: nơi duy nhất chọn bản thật cho mỗi cổng.
 import * as Keychain from 'react-native-keychain';
-import { SERVER_URL } from '../config';
+import { DEV_SERVER_URL, SERVER_URL } from '../config';
 import { createClaudeTransport } from '../infra/ai/claudeTransport.ts';
 import { createNutritionAi } from '../infra/ai/nutritionAi.ts';
 import { createOpenFoodFacts } from '../infra/barcode/openFoodFacts.ts';
@@ -17,7 +17,7 @@ import { createAppRepository } from '../infra/storage/repository.ts';
 import type { Services } from '../services/ports.ts';
 
 export function createServices(): Services {
-  const credentials = createCredentials(createKeychainStore(Keychain), SERVER_URL);
+  const credentials = createCredentials(createKeychainStore(Keychain), __DEV__ ? DEV_SERVER_URL : SERVER_URL, __DEV__);
   const http: typeof fetch = (input, init) => fetch(input, init);
   return {
     repository: createAppRepository(asyncStorageKv),

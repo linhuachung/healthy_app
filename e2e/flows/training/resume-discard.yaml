@@ -11,7 +11,11 @@ appId: com.linhuachung.gymfood
 - assertVisible: "1/18 set"
 - stopApp
 - launchApp
-- tapOn: "Lịch tập"
+# Nhật ký nhắc còn buổi dở và dẫn thẳng về đó.
+- extendedWaitUntil:
+    visible: "Bạn đang tập dở một buổi\\."
+    timeout: 20000
+- tapOn: "Tiếp tục buổi tập"
 - assertVisible: "1/18 set"
 - tapOn: "Quay lại"
 - assertVisible: "Tập tiếp buổi đang dở"

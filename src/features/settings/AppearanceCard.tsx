@@ -11,13 +11,16 @@ const LANGUAGES = [
   ['en', 'English'],
 ] as const;
 
+/** Viết cả hai thứ tiếng: người không đọc được tiếng Việt vẫn phải tìm ra chỗ đổi. */
+const LANGUAGE_TITLE = 'Ngôn ngữ / Language';
+
 export function AppearanceCard({ settings, onChange }: { settings: Settings; onChange: (s: Settings) => void }) {
   const { text } = useTheme();
   const t = useT();
   return (
     <>
       <Card>
-        <Text style={text.name}>{t.settings.language}</Text>
+        <Text style={text.name}>{LANGUAGE_TITLE}</Text>
         <View style={styles.row}>
           {LANGUAGES.map(([value, label]) => (
             <Chip key={value} label={label} on={(settings.lang ?? 'vi') === value} onPress={() => onChange({ ...settings, lang: value })} />

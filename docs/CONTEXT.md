@@ -41,7 +41,7 @@ Chủ dự án trao đổi bằng tiếng Việt.
 | Công cụ cục bộ đặt ở `D:/dev` | Để chạy emulator và test end-to-end ngay trên máy, không chiếm ổ C: |
 | Android `minSdk` 26 | Cần cho Health Connect |
 | iOS tối thiểu 15.5 | Mức thấp nhất các thư viện đang dùng chấp nhận (đặt trong `ios/Podfile`) |
-| Máy chủ trung gian trên Cloudflare Workers | Người khác dùng app mà không cần (và không thấy) API key của chủ; mỗi người một mã, giới hạn 20 lượt/phút |
+| AI chạy sẵn qua máy chủ trên Cloudflare Workers | Yêu cầu bắt buộc của chủ dự án: người dùng không bao giờ phải nhập API key hay mã. Xem [ADR-0007](adr/0007-ai-chay-san.md) |
 | Kiến trúc domain thuần + ports/adapters + feature | Xem [ARCHITECTURE.md](ARCHITECTURE.md) và [adr/](adr/) |
 | Không thêm thư viện state, DI, navigation | App nhỏ, `useState` và React context là đủ; xem ADR-0002 và ADR-0005 |
 
@@ -114,7 +114,7 @@ Cần macOS. Từ Windows: tab **Actions** → **iOS** → **Run workflow** (ho�
 node e2e/mock-server.mjs     # cổng 8787
 ```
 
-Trong app (bản debug) → Cài đặt: địa chỉ `http://10.0.2.2:8787`, mã truy cập `test`. Mã `bad` → 401, `slow` → trả lời sau 8 giây, `limit` → 429, `empty` → không thấy món.
+Bản debug tự gọi `http://10.0.2.2:8787`, không phải nhập gì. Muốn giả lỗi thì nhập mã ở thẻ "Máy chủ (bản thử)" cuối màn Cài đặt: `bad` → máy chủ hỏng khóa, `limit` → gửi dồn dập, `daily` → hết lượt hôm nay, `slow` → trả lời sau 8 giây, `empty` → không thấy món.
 
 ## 6. Chưa được kiểm chứng
 

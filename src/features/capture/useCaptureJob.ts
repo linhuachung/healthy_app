@@ -21,16 +21,12 @@ const untilActive = () =>
 
 export function useCaptureJob({
   getContext,
-  hasKey,
-  onNoKey,
   onMeal,
   onRecognized,
   onManual,
 }: {
   /** Đọc bữa và cài đặt mới nhất lúc gửi đi. */
   getContext: () => { meals: Meal[]; settings: Settings };
-  hasKey: boolean;
-  onNoKey: () => void;
   onMeal: (meal: Meal) => void;
   onRecognized: (meal: Meal) => void;
   onManual: (meal: Meal) => void;
@@ -89,7 +85,6 @@ export function useCaptureJob({
     },
     async pick(source: PhotoOrigin) {
       haptics.tap();
-      if (!hasKey) return onNoKey();
       setPickError('');
       try {
         const photo = await photos.take(source);

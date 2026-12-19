@@ -24,7 +24,7 @@ import { WorkoutScreen } from './WorkoutScreen';
 export function TrainScreen({ training, settings, onChange, backRef }: { training: Training; settings: Settings; onChange: (patch: (t: Training) => Training) => void; backRef: RefObject<(() => void) | null> }) {
   const { c, text } = useTheme();
   const t = useT();
-  const { health, haptics } = useServices();
+  const { health, haptics, workout } = useServices();
   const [inWorkout, setInWorkout] = useState(() => Boolean(training.active));
   const [editing, setEditing] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
@@ -44,6 +44,7 @@ export function TrainScreen({ training, settings, onChange, backRef }: { trainin
 
   function start(day: PlanDay) {
     haptics.tap();
+    workout.prepare();
     setSaved(0);
     onChange((all) => ({ ...all, active: startSession(day, all.sessions, newId(), Date.now(), t.fmt) }));
     setPreview(null);
@@ -116,7 +117,12 @@ export function TrainScreen({ training, settings, onChange, backRef }: { trainin
         <View>
           <ExerciseList day={next} />
         </View>
-        {active ? null : <Button label={t.train.start} icon="dumbbell" onPress={() => start(next)} />}
+        {active ? null : (
+          <>
+            <Button label={t.train.start} icon="dumbbell" onPress={() => start(next)} />
+            <Text style={text.caption}>{t.train.notifyHint}</Text>
+          </>
+        )}
       </Card>
 
       <WeekCard training={training} goal={goal} onChange={onChange} />

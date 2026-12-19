@@ -1,7 +1,6 @@
 # Ảnh nhãn -> kết quả -> gõ gram -> thêm vào nhật ký. Cần e2e/mock-server.mjs.
 appId: com.linhuachung.gymfood
 env:
-  SERVER: http://10.0.2.2:8787
   CODE: test
 ---
 - runFlow: setup.yaml
@@ -20,6 +19,7 @@ env:
 - inputText: "150"
 - hideKeyboard
 - assertVisible: "\\+135 kcal"
+- assertVisible: "\\+7,5 g carb, trong đó 6 g đường"
 - tapOn: "Thêm vào nhật ký"
 - assertVisible: "Hôm nay"
 - scrollUntilVisible:

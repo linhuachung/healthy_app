@@ -1,0 +1,7 @@
+# Hết lượt trong ngày: app báo mai có lượt mới và vẫn cho gõ tay.
+appId: com.linhuachung.gymfood
+---
+- runFlow:
+    file: errors.yaml
+    env:
+      CODE: daily

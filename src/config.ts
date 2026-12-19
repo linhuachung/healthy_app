@@ -1,6 +1,9 @@
 /**
- * Địa chỉ máy chủ trung gian (thư mục server/).
- * Để trống: bản cá nhân, mỗi người tự nhập API key hoặc địa chỉ máy chủ trong Cài đặt.
- * Điền vào trước khi build bản đưa cho người khác: app chỉ hỏi mã truy cập, không nhận API key.
+ * Địa chỉ máy chủ của GymFood (thư mục server/), `npm run setup` trong server/ tự điền.
+ * Phải điền trước khi build bản phát hành, nếu không các phần dùng AI sẽ báo chưa sẵn sàng.
+ * Không bao giờ đặt API key trong app: ai có file cài cũng lấy ra được.
  */
 export const SERVER_URL: string = '';
+
+/** Bản debug gọi máy chủ giả trên máy tính đang chạy emulator (e2e/mock-server.mjs). */
+export const DEV_SERVER_URL = 'http://10.0.2.2:8787';

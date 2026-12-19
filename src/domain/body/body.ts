@@ -1,7 +1,7 @@
 // Cân nặng và số đo: chỉ tính toán, không có chữ cho người dùng.
 import { DAY_MS as DAY, HISTORY_DAYS, sameDay } from '../shared/dates.ts';
 import type { Goal } from '../shared/goal.ts';
-import { parseNumber } from '../shared/numbers.ts';
+import { parseAmount } from '../shared/numbers.ts';
 
 export const MEASURES = ['weightKg', 'waistCm', 'chestCm', 'armCm', 'thighCm'] as const;
 export type Measure = (typeof MEASURES)[number];
@@ -72,15 +72,15 @@ export const chartPoints = (entries: BodyEntry[], now: number) => entries.filter
 
 /** Đọc form số đo. Một ô ngoài khoảng hợp lý thì bỏ cả lần lưu (null). */
 /** Ô đầu tiên có số ngoài khoảng hợp lý (hoặc không đọc được), để báo đúng ô và đúng khoảng. */
-export function firstBadMeasure(draft: Partial<Record<Measure, string>>): { key: Measure; min: number; max: number } | null {
-  const key = MEASURES.find((k) => draft[k]?.trim() && !inRange(k, parseNumber(draft[k] as string)));
-  return key ? { key, min: RANGE[key][0], max: RANGE[key][1] } : null;
-}
+const typedNumber = (input = '') => parseAmount(input, Number.MAX_SAFE_INTEGER).value;
+
+export const badMeasures = (draft: Partial<Record<Measure, string>>): { key: Measure; min: number; max: number }[] =>
+  MEASURES.filter((k) => draft[k]?.trim() && !inRange(k, typedNumber(draft[k]))).map((key) => ({ key, min: RANGE[key][0], max: RANGE[key][1] }));
 
 export function parseMeasureDraft(draft: Partial<Record<Measure, string>>): Partial<Record<Measure, number>> | null {
   const values: Partial<Record<Measure, number>> = {};
   for (const key of MEASURES.filter((k) => draft[k]?.trim())) {
-    const value = parseNumber(draft[key] as string);
+    const value = typedNumber(draft[key]);
     if (!inRange(key, value)) return null;
     values[key] = value;
   }

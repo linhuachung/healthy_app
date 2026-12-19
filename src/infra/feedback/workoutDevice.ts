@@ -16,15 +16,31 @@ notifee.onBackgroundEvent(async () => {});
 let latest = 0;
 let foregroundTimer: ReturnType<typeof setTimeout> | undefined;
 
+let asked = false;
+
+/** Xin quyền lúc bắt đầu buổi, mỗi lần mở app nhiều nhất một lần. Xin ở lần nghỉ đầu thì thông báo đầu tiên hay bị mất vì còn đợi hộp thoại. */
+async function prepare(): Promise<void> {
+  if (asked) return;
+  asked = true;
+  try {
+    if (!(await allowed())) await notifee.requestPermission();
+  } catch {
+    // Không xin được thì đồng hồ trong app vẫn chạy.
+  }
+}
+
+const allowed = async () => (await notifee.getNotificationSettings()).authorizationStatus >= AuthorizationStatus.AUTHORIZED;
+
 async function scheduleRest(until: number | undefined, title: string): Promise<void> {
   const turn = ++latest;
   clearTimeout(foregroundTimer);
   try {
     await notifee.cancelTriggerNotification(ID);
     if (!until || until - Date.now() < 1000) return;
-    const permission = await notifee.requestPermission();
-    if (permission.authorizationStatus < AuthorizationStatus.AUTHORIZED || turn !== latest) return;
+    if (!(await allowed())) return;
     const channelId = await notifee.createChannel({ id: ID, name: 'Rest timer', importance: AndroidImportance.HIGH, sound: 'default' });
+    // Trong lúc chờ, người dùng có thể đã bỏ giờ nghỉ hoặc giờ nghỉ đã hết.
+    if (turn !== latest || until - Date.now() < 1000) return;
     await notifee.createTriggerNotification(
       { id: ID, title, ios: { sound: 'default', foregroundPresentationOptions: HIDDEN }, android: { channelId, smallIcon: SMALL_ICON, pressAction: { id: 'default' } } },
       { type: TriggerType.TIMESTAMP, timestamp: until, alarmManager: { type: AlarmType.SET_EXACT_AND_ALLOW_WHILE_IDLE } },
@@ -43,4 +59,4 @@ function keepAwake(on: boolean): void {
   else deactivateKeepAwake();
 }
 
-export const workoutDevice: WorkoutDevice = { scheduleRest, keepAwake };
+export const workoutDevice: WorkoutDevice = { prepare, scheduleRest, keepAwake };

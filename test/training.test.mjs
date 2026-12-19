@@ -54,6 +54,10 @@ test('đủ rep mọi set thì tăng tạ, thiếu thì giữ', () => {
   assert.equal(advise(item, []).advice, 'first');
   const up = advise(item, [done('bench', [{ kg: 40, reps: 12 }, { kg: 40, reps: 12 }, { kg: 40, reps: 12 }])]);
   assert.deepEqual([up.advice, up.sets[0]], ['up', { kg: 42.5, reps: 8 }]);
+  const pyramid = advise(item, [done('bench', [{ kg: 62.5, reps: 12 }, { kg: 62.5, reps: 12 }, { kg: 60, reps: 12 }])]);
+  assert.deepEqual(pyramid.sets.map((s) => s.kg), [65, 65, 62.5]);
+  const pullUp = advise({ ...item, id: 'pull_up' }, [done('pull_up', [{ kg: 5, reps: 12 }, { kg: 5, reps: 12 }, { kg: 0, reps: 12 }])]);
+  assert.deepEqual(pullUp.sets.map((s) => s.kg), [7.5, 7.5, 0], 'set không đeo tạ thì không tự thêm tạ');
   const more = advise(item, [done('bench', [{ kg: 40, reps: 10 }, { kg: 40, reps: 9 }, { kg: 40, reps: 8 }])]);
   assert.deepEqual([more.advice, more.sets[2]], ['more', { kg: 40, reps: 8 }]);
   assert.equal(advise(item, [done('bench', [{ kg: 40, reps: 8 }, { kg: 40, reps: 6 }])]).advice, 'hold');
@@ -78,4 +82,16 @@ test('buổi tiếp theo nối theo buổi vừa tập', () => {
 test('tuần bắt đầu từ thứ Hai', () => {
   const sunday = new Date(2026, 11, 13, 20).getTime();
   assert.deepEqual([new Date(weekStart(sunday)).getDay(), new Date(weekStart(sunday)).getDate()], [1, 7]);
+});
+
+test('buổi dưới một nửa số set là buổi ngắn', async () => {
+  const { isShort } = await import('../src/domain/training/session.ts');
+  const active = (done, total) => ({ exercises: [{ sets: Array.from({ length: total }, (_, i) => ({ kg: '', reps: '', done: i < done })) }] });
+  assert.deepEqual([isShort(active(1, 18)), isShort(active(8, 18)), isShort(active(9, 18)), isShort(active(18, 18)), isShort({ exercises: [] })], [true, true, false, false, false]);
+});
+
+test('bài không dùng tạ không bao giờ nhận câu "chọn mức tạ"', () => {
+  const noWeight = EXERCISES.filter((e) => e.kind !== 'weight');
+  assert.ok(noWeight.length > 5);
+  for (const e of noWeight) for (const t of [strings.vi, strings.en]) assert.doesNotMatch(t.train.adviceFor[e.kind].first, /mức tạ|weight/);
 });

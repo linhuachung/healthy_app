@@ -23,25 +23,21 @@ Apple ID miễn phí thì app hết hạn sau 7 ngày, cài lại là chạy ti�
 
 **Đang dùng bản Expo Go cũ?** Dữ liệu không tự chuyển sang app mới. Vào Cài đặt → **Sao lưu** trong bản cũ để xuất file, rồi khôi phục file đó trong app mới.
 
-## Kết nối Claude
+## Phần AI
 
-Chọn một trong hai, trong **Cài đặt**:
+Người dùng cài app là dùng được ngay, không phải nhập khóa, mã hay địa chỉ nào. API key nằm trên máy chủ của chủ app; app tự xin một mã ẩn danh ngay khi mở.
 
-- Dùng một mình: dán Claude API key (tạo tại https://platform.claude.com).
-- Cho người khác dùng: chạy máy chủ trung gian bên dưới, mỗi người chỉ nhận một mã truy cập.
-
-### Máy chủ trung gian (Cloudflare Workers)
+### Đưa máy chủ lên (chủ app làm một lần, Cloudflare Workers)
 
     cd server
     npm install
-    npx wrangler login
-    npx wrangler secret put ANTHROPIC_API_KEY
-    npx wrangler secret put ACCESS_CODES    # vd. ma-cua-an,ma-cua-binh (dùng chuỗi dài, khó đoán)
-    npm run deploy
+    npm run setup
 
-Lệnh cuối in ra địa chỉ `https://…workers.dev`. Trước khi build bản đưa cho người khác, điền địa chỉ đó vào `SERVER_URL` trong `src/config.ts`: app sẽ ẩn hẳn ô nhập API key.
+Script đăng nhập Cloudflare, đưa máy chủ lên, hỏi API key (tạo tại https://platform.claude.com, dán vào ô của wrangler), tự điền địa chỉ vào `SERVER_URL` trong `src/config.ts` rồi hỏi thử AI một câu. Xong thì build bản phát hành.
 
-Máy chủ chỉ nhận hai model của app, tối đa 4 ảnh, 20 lần mỗi phút cho một mã. Người có mã vẫn gửi được câu lệnh tùy ý trong giới hạn đó, nên chỉ đưa mã cho người bạn tin và nên đặt hạn mức chi tiêu trên platform.claude.com.
+Hạn mức nằm trong `server/wrangler.toml`: mỗi máy 40 lượt một ngày, mỗi mạng 150, cả máy chủ 200 (Opus tính 2 lượt). Có nhiều người dùng hơn thì tăng `TOTAL_DAILY` và chạy lại `npm run deploy`. Vẫn nên đặt hạn mức chi tiêu trên platform.claude.com.
+
+Máy chủ tự dựng câu dặn gửi Claude, nên không ai dùng nó để hỏi chuyện khác được. Đổi `TOKEN_SECRET` thì mọi mã cũ hết hiệu lực, app tự xin mã mới.
 
 ## Lịch tập
 
@@ -54,14 +50,14 @@ Máy chủ chỉ nhận hai model của app, tối đa 4 ảnh, 20 lần mỗi p
 - **Cân nặng và số đo** (màn Hôm nay): biểu đồ, tốc độ tăng giảm mỗi tuần.
 - **Đồng bộ sức khỏe**: Apple Health (gồm cả Apple Watch) hoặc Health Connect. Đọc bước chân và cân nặng, ghi cân nặng và buổi tập.
 - **Quét mã vạch** (tab Quét nhãn): tra sản phẩm ở Open Food Facts, Claude nhận xét.
-- **Sao lưu** (Cài đặt): xuất và khôi phục một file JSON, không chứa API key.
+- **Sao lưu** (Cài đặt): xuất và khôi phục một file JSON.
 - Khi đang tập, màn hình không tự tắt. Khóa máy thì app gửi thông báo lúc hết giờ nghỉ.
 
 ## Lưu ý
 
-- Ảnh được gửi tới Claude API để phân tích (qua máy chủ trung gian nếu bạn dùng). Phí API tính theo lượt, tách biệt với gói claude.ai.
+- Ảnh được gửi tới Claude API để phân tích, qua máy chủ của GymFood. Máy chủ không lưu ảnh. Phí API do chủ app trả, tính theo lượt.
 - Dữ liệu chỉ nằm trên điện thoại. Thỉnh thoảng vào Cài đặt để sao lưu.
-- API key và mã truy cập lưu trong Keychain (iOS) hoặc Keystore (Android). Đừng ghi key vào file mã nguồn.
+- Không bao giờ đặt API key trong app hay mã nguồn: ai có file cài cũng lấy ra được.
 - Bản APK ký bằng khóa debug: đủ để tự cài, chưa đủ để đưa lên Google Play.
 
 ## Chưa có trong bản này

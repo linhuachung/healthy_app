@@ -30,13 +30,13 @@
 - Không sửa mảng/đối tượng tại chỗ.
 - Không tin dữ liệu từ Claude, mạng hay file: luôn đọc qua hàm `parse*`.
 - Lỗi là mã (`new Error('bad_key')`), không phải câu tiếng Anh.
-- Không ghi API key hay mã truy cập vào mã nguồn.
+- Không ghi API key vào mã nguồn. Không thêm bước nào bắt người dùng nhập khóa, mã hay địa chỉ (ADR-0007).
 
 ## Trước khi giao
 
 ```sh
 npm run verify
-cd server && npm test && npm run typecheck   # nếu đụng server, contract.ts hoặc settings.ts
+cd server && npm test && npm run typecheck   # nếu đụng server, src/infra/ai hoặc settings.ts
 ```
 
 Đụng giao diện, native hoặc adapter thiết bị thì chạy thử trên máy ảo hoặc máy thật.

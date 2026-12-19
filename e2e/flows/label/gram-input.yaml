@@ -1,7 +1,6 @@
 # Gram đã ăn: "1.500" là 1500 g (90 kcal/100 g -> +1.350 kcal); "6000" quá 5.000 g thì báo lỗi và không cho thêm.
 appId: com.linhuachung.gymfood
 env:
-  SERVER: http://10.0.2.2:8787
   CODE: test
 ---
 - runFlow: setup.yaml

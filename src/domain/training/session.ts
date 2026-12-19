@@ -79,6 +79,12 @@ export function finishSession(active: Active, now: number): Session | null {
 export const setCount = (s: Session) => s.exercises.reduce((n, e) => n + e.sets.length, 0);
 export const volume = (s: Session) => s.exercises.reduce((n, e) => n + (exercise(e.id).kind === 'time' ? 0 : e.sets.reduce((m, set) => m + set.kg * set.reps, 0)), 0);
 
+/** Buổi mới xong chưa tới nửa số set: hỏi lại trước khi lưu, vì lưu là chuyển sang buổi tiếp theo. */
+export function isShort(active: Active): boolean {
+  const sets = active.exercises.flatMap((e) => e.sets);
+  return sets.filter((s) => s.done).length * 2 < sets.length;
+}
+
 export const isDone = (e: ActiveExercise) => e.sets.every((s) => s.done);
 
 export const patchExercise = (a: Active, i: number, patch: (e: ActiveExercise) => ActiveExercise): Active => ({

@@ -2,6 +2,9 @@
 import { weekStart } from '../shared/dates.ts';
 import type { Session, Training } from './types.ts';
 
+/** Một lần cardio dài nhất ghi được (10 tiếng), chặn gõ nhầm. */
+export const MAX_CARDIO = 600;
+
 export const addCardio = (t: Training, minutes: number, at: number): Training => ({ ...t, cardio: [...t.cardio.slice(-200), { at, minutes }] });
 export const undoCardio = (t: Training): Training => ({ ...t, cardio: t.cardio.slice(0, -1) });
 export const removeSession = (t: Training, id: string): Training => ({ ...t, sessions: t.sessions.filter((x) => x.id !== id) });

@@ -1,0 +1,25 @@
+# Xong chưa tới nửa số set thì "Xong buổi" hỏi lại một lần; tick thêm set thì phải hỏi lại từ đầu.
+appId: com.linhuachung.gymfood
+---
+- runFlow: setup.yaml
+- assertVisible: "Khi bắt đầu, app xin quyền thông báo.*"
+- tapOn: "Bắt đầu tập"
+- tapOn: "Squat tạ đòn, Set 1, kg"
+- inputText: "40"
+- tapOn: "Squat tạ đòn, Xong set 1"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Xong buổi"
+- tapOn: "Xong buổi"
+- assertVisible: "Mới xong 1/18 set.*"
+- assertNotVisible: "Đã lưu buổi tập.*"
+# Đổi số set trong lúc đang hỏi: nút trở lại "Xong buổi".
+- scrollUntilVisible:
+    element: "Squat tạ đòn, Xong set 2"
+    direction: UP
+- tapOn: "Squat tạ đòn, Xong set 2"
+- scrollUntilVisible:
+    element: "Xong buổi"
+- tapOn: "Xong buổi"
+- tapOn: "Mới xong 2/18 set.*"
+- assertVisible: "Đã lưu buổi tập, 2 set"

@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { nextOption } from '../../domain/training/exercises.ts';
-import { addSet, clearRest, dropSet, extendRest, isDone, patchExercise, swapExercise, toggleSet, typeIntoSet, type SetProblem } from '../../domain/training/session.ts';
+import { addSet, clearRest, dropSet, extendRest, isDone, isShort, patchExercise, swapExercise, toggleSet, typeIntoSet, type SetProblem } from '../../domain/training/session.ts';
 import type { Active, ActiveExercise, Place, Session } from '../../domain/training/types.ts';
 import { useT } from '../../i18n/LangContext';
 import { useServices } from '../../services/ServicesContext';
@@ -39,6 +39,8 @@ export function WorkoutScreen({
   const { haptics } = useServices();
   const [open, setOpen] = useState(() => active.exercises.findIndex((e) => !isDone(e)));
   const [confirm, setConfirm] = useState(false);
+  // Nhớ lúc hỏi đang có bao nhiêu set: tick thêm hay thêm bớt set thì phải hỏi lại.
+  const [askedAt, setAskedAt] = useState('');
   const [missing, setMissing] = useState<{ index: number; at: number; field: 'kg' | 'reps'; problem: SetProblem } | null>(null);
   const [now, refreshNow] = useNow(500);
   const buzzed = useRef(0);
@@ -55,6 +57,8 @@ export function WorkoutScreen({
 
   const total = active.exercises.reduce((n, e) => n + e.sets.length, 0);
   const ticked = active.exercises.reduce((n, e) => n + e.sets.filter((s) => s.done).length, 0);
+  const progress = `${ticked}/${total}`;
+  const asking = askedAt === progress;
   const ids = active.exercises.map((e) => e.id);
 
   const patch = (i: number, change: (e: ActiveExercise) => ActiveExercise) => onChange((a) => patchExercise(a, i, change));
@@ -118,7 +122,7 @@ export function WorkoutScreen({
           />
         ))}
 
-        <Button label={t.train.finish} disabled={!ticked} onPress={onFinish} />
+        <Button label={asking ? t.train.finishShort(ticked, total) : t.train.finish} disabled={!ticked} onPress={() => (asking || !isShort(active) ? onFinish() : setAskedAt(progress))} />
         {!ticked ? <Text style={[text.sub, { textAlign: 'center' }]}>{t.train.nothingDone}</Text> : null}
         <Button kind="link" label={confirm ? t.train.discardConfirm : t.train.discard} onPress={() => (confirm || !ticked ? onDiscard() : setConfirm(true))} />
       </ScrollView>
